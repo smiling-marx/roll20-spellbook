@@ -61,6 +61,15 @@ if (isTop) {
   root.append(output, input);
   document.documentElement.append(root);
 
+  const MAX_OUTPUT = 16000;
+
+  const setOutput = (text) => {
+    output.style.display = "block";
+    output.textContent =
+      text.length > MAX_OUTPUT ? `${text.slice(0, MAX_OUTPUT)}\n… truncated ${text.length - MAX_OUTPUT} chars\n` : text;
+    output.scrollTop = output.scrollHeight;
+  };
+
   const log = (text) => {
     output.style.display = "block";
     output.textContent += `${text}\n`;
@@ -85,6 +94,7 @@ if (isTop) {
     }
     const id = nextId++;
     pending.set(id, code);
+    setOutput(`>>> ${code}\n…\n`);
     iframe.contentWindow.postMessage({ [TAG]: true, kind: "eval", id, code }, "*");
   });
 
@@ -94,7 +104,7 @@ if (isTop) {
     if (data.kind === "response") {
       const code = pending.get(data.id);
       pending.delete(data.id);
-      log(`>>> ${code}\n${data.ok ? "" : "ERROR: "}${data.text}`);
+      setOutput(`>>> ${code}\n${data.ok ? "" : "ERROR: "}${data.text}\n`);
     } else if (data.kind === "hello") {
       log(`bridge: iframe ready (${data.href})`);
     } else if (data.kind === "log") {

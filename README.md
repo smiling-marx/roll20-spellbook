@@ -24,3 +24,4 @@ bun install
 Start `bun run dev`, open `http://localhost:12020/roll20-spellbook.user.js` in Violentmonkey, click **Track external edits**, and enable **Reload tab**. Keep the installer tab open.
 
 Dev-only iframe bridge (not part of the bundle): `http://localhost:12020/dev-bridge.user.js`.
+Each eval replaces the previous bridge output instead of appending, and long results are truncated (first 16000 chars plus a notice; `browser_get_html` may truncate further). Return concise values.
