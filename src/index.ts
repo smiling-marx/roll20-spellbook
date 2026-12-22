@@ -1,5 +1,5 @@
-const POPUP_ID = "spellbook-compendium-popup";
-const STYLE_ID = "spellbook-compendium-popup-style";
+const POPUP_ID = "spellbook-popup";
+const STYLE_ID = "spellbook-popup-style";
 const ANCHOR_NAME = "--spellbook-active-spell-form";
 
 let popup: HTMLDivElement | null = null;

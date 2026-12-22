@@ -5,9 +5,9 @@ import { NodeHtmlMarkdown } from "node-html-markdown";
 const BASE_URL = "https://www.aidedd.org";
 const ROOT_DIR = `${import.meta.dir}/..`;
 const CACHE_DIR = `${ROOT_DIR}/.cache/aidedd`;
-const OUTPUT_FILE = `${ROOT_DIR}/src/compendium.json`;
+const OUTPUT_FILE = `${ROOT_DIR}/src/spellbook.json`;
 
-const USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) roll20-spellbook compendium builder";
+const USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) roll20-spellbook builder";
 
 const CLASS_CODES = ["b", "c", "d", "p", "r", "s", "k", "w", "a"];
 const SOURCE_CODES = ["phb", "xge", "tce", "fiz"];
@@ -97,7 +97,7 @@ interface BookSpell {
   source: string;
 }
 
-interface CompendiumEntry {
+interface Spell {
   id: string;
   level: number;
   school: School;
@@ -493,7 +493,7 @@ async function main(): Promise<void> {
     frByVo.set(key, item);
   }
 
-  const entries: CompendiumEntry[] = [];
+  const entries: Spell[] = [];
   const usedFr = new Set<string>();
   const idSet = new Set<string>();
   let summaryOnlyEn = 0;
@@ -563,9 +563,9 @@ async function main(): Promise<void> {
 
   const json = `${JSON.stringify(entries, null, 2)}\n`;
   await Bun.write(OUTPUT_FILE, json);
-  const formatted = Bun.spawnSync(["bun", "fmt", "src/compendium.json"], { cwd: ROOT_DIR, stdout: "ignore" });
-  if (formatted.exitCode !== 0) throw new Error("Failed to format src/compendium.json with bun fmt");
-  console.log(`Wrote ${entries.length} compendium entries to src/compendium.json (EN summary-only: ${summaryOnlyEn})`);
+  const formatted = Bun.spawnSync(["bun", "fmt", "src/spellbook.json"], { cwd: ROOT_DIR, stdout: "ignore" });
+  if (formatted.exitCode !== 0) throw new Error("Failed to format src/spellbook.json with bun fmt");
+  console.log(`Wrote ${entries.length} spells to src/spellbook.json (EN summary-only: ${summaryOnlyEn})`);
 }
 
 main().catch((error) => {

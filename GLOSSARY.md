@@ -8,14 +8,18 @@ Userscript that helps fill in spell entries on Roll20 D&D 5e (Classic) character
 The inline editor on a Roll20 character sheet where one spell is entered or edited.
 _Avoid_: options block, spell editor, spell popup
 
-**Compendium Popup**:
-The spellbook's spell list shown next to a Spell Form, used to pre-fill that form with a chosen spell.
-_Avoid_: spellbook panel, picker, overlay
+**Spell**:
+One spell in the Spellbook, with a stable identity and localized English and French details.
+_Avoid_: spellbook entry, compendium entry, spell record, spell row
 
-**Compendium**:
-The bilingual list of D&D 5e spells available in the spellbook.
-_Avoid_: spell database, spell list
+**Spellbook**:
+The userscript, and — depending on context — the spells it shows in the Spellbook Popup.
+_Avoid_: compendium, spell database, spell list
 
-**Compendium Entry**:
-One spell in the Compendium, with a stable identity and localized English and French details.
-_Avoid_: spell record, spell row
+**Spellbook Popup**:
+The Spellbook shown next to a Spell Form, used to pre-fill that form with a chosen spell.
+_Avoid_: compendium popup, spellbook panel, picker, overlay
+
+**AideDD's Spell List**:
+The external bilingual list of D&D 5e spells that the Spellbook is built from.
+_Avoid_: compendium, spell database

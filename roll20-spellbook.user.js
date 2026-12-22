@@ -10,8 +10,8 @@
 // ==/UserScript==
 
 // src/index.ts
-var POPUP_ID = "spellbook-compendium-popup";
-var STYLE_ID = "spellbook-compendium-popup-style";
+var POPUP_ID = "spellbook-popup";
+var STYLE_ID = "spellbook-popup-style";
 var ANCHOR_NAME = "--spellbook-active-spell-form";
 var popup = null;
 var activeForm = null;
