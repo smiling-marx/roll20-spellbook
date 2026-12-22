@@ -8,11 +8,13 @@
     "serve": "bun run scripts/serve.ts",
     "dev": "concurrently --prefix time \"bun run watch\" \"bun run serve\"",
     "prepare": "git config core.hooksPath .githooks",
-    "typecheck": "bun check"
+    "typecheck": "bun check",
+    "compendium": "bun run scripts/build-compendium.ts"
   },
   "devDependencies": {
     "@types/bun": "latest",
-    "concurrently": "^10.0.7"
+    "concurrently": "^10.0.7",
+    "node-html-markdown": "^2.0.0"
   },
   "peerDependencies": {
     "typescript": "^7"

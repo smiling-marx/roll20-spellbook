@@ -17,6 +17,7 @@ bun install
 - Serve only: `bun run serve` (`http://localhost:12020/roll20-spellbook.user.js`)
 - Typecheck: `bun check`
 - Format: `bun fmt`
+- Compendium: `bun run compendium` (writes `src/compendium.json`, caches raw HTML in `.cache/aidedd/`)
 
 ## Dev userscript
 
