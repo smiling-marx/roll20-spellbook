@@ -1,6 +1,6 @@
 # Fill through the sheet viewer's character store
 
-Roll20's legacy sheet viewer debounces `change` events by 500 ms and only forwards the last one, so writing 35 spell fields with synthetic events loses all but the final value. Fill still updates the form controls for immediate feedback, then commits all values in one `updateAttribute` call against the viewer's Pinia `character` store (`#dialog-window.__vue_app__`).
+Roll20's legacy sheet viewer debounces `change` events by 500 ms and only forwards the last one, so writing every Spell Form field with synthetic events loses all but the final value. Fill still updates the Spell Form controls for immediate feedback, then commits all values in one `updateAttribute` call against the viewer's Pinia `character` store (`#dialog-window.__vue_app__`).
 
 ## Consequences
 

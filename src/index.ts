@@ -261,10 +261,7 @@ function stripMarkdownLinks(text: string): string {
   return result;
 }
 
-function dispatchFieldChange(field: HTMLElement): void {
-  field.dispatchEvent(new Event("input", { bubbles: true }));
-  field.dispatchEvent(new Event("change", { bubbles: true }));
-}
+type FormField = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 type CharacterStore = {
   updateAttribute: (attributes: Record<string, unknown>) => void;
@@ -280,14 +277,18 @@ function getCharacterStore(): CharacterStore | null {
   return store && typeof store.updateAttribute === "function" ? store : null;
 }
 
+function attributeFields(form: HTMLElement): FormField[] {
+  return [
+    ...form.querySelectorAll<FormField>(
+      'input:not([type="hidden"]):not([name="attr_options-flag"])[name^="attr_"], select[name^="attr_"], textarea[name^="attr_"]',
+    ),
+  ];
+}
+
 function formAttributeValues(form: HTMLElement): Record<string, string> {
   const values: Record<string, string> = {};
-  const fields = form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
-    'input[name^="attr_"]:not([type="hidden"]), select[name^="attr_"], textarea[name^="attr_"]',
-  );
-  for (const field of fields) {
+  for (const field of attributeFields(form)) {
     const name = field.name.replace(/^attr_/, "");
-    if (name === "options-flag") continue;
     values[name] =
       field instanceof HTMLInputElement && field.type === "checkbox"
         ? field.checked
@@ -307,31 +308,28 @@ function commitFormAttributes(form: HTMLElement): void {
     store.updateAttribute(group && row ? { repeating: { [group]: { [row]: values } } } : values);
     return;
   }
-  for (const field of form.querySelectorAll<HTMLElement>(
-    'input:not([type="hidden"]):not([name="attr_options-flag"])[name^="attr_"], select[name^="attr_"], textarea[name^="attr_"]',
-  )) {
-    dispatchFieldChange(field);
-  }
+  const fields = attributeFields(form);
+  const commitNext = () => {
+    const field = fields.shift();
+    if (!field) return;
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+    setTimeout(commitNext, 520);
+  };
+  commitNext();
 }
 
-function setFormText(form: HTMLElement, name: string, value: string): void {
-  const field = form.querySelector<HTMLInputElement | HTMLTextAreaElement>(
-    `input:not([type="checkbox"]):not([type="hidden"])[name="${name}"], textarea[name="${name}"]`,
+function setFormValue(form: HTMLElement, name: string, value: string): void {
+  const field = form.querySelector<FormField>(
+    `input:not([type="checkbox"]):not([type="hidden"])[name="${name}"], select[name="${name}"], textarea[name="${name}"]`,
   );
-  if (!field) return;
-  field.value = value;
-}
-
-function setFormSelect(form: HTMLElement, name: string, value: string): void {
-  const field = form.querySelector<HTMLSelectElement>(`select[name="${name}"]`);
-  if (!field) return;
-  field.value = value;
+  if (field) field.value = value;
 }
 
 function resetFormSelect(form: HTMLElement, name: string): void {
   const field = form.querySelector<HTMLSelectElement>(`select[name="${name}"]`);
   if (!field) return;
-  setFormSelect(form, name, field.options[0]?.value ?? "");
+  setFormValue(form, name, field.options[0]?.value ?? "");
 }
 
 function setFormCheckbox(form: HTMLElement, name: string, checked: boolean): void {
@@ -350,39 +348,57 @@ function fillSpellForm(spell: Spell, lang: Lang): void {
     .sort((a, b) => a.localeCompare(b, lang))
     .join(", ");
 
-  setFormText(form, "attr_spellname", details.name);
-  setFormSelect(form, "attr_spellschool", spell.school);
-  setFormCheckbox(form, "attr_spellritual", spell.ritual);
-  setFormText(form, "attr_spellcastingtime", details.castingTime);
-  setFormText(form, "attr_spellrange", details.range);
-  setFormText(form, "attr_spelltarget", "");
-  setFormCheckbox(form, "attr_spellcomp_v", components.v);
-  setFormCheckbox(form, "attr_spellcomp_s", components.s);
-  setFormCheckbox(form, "attr_spellcomp_m", components.m);
-  setFormText(form, "attr_spellcomp_materials", components.m ? (components.material ?? "") : "");
-  setFormCheckbox(form, "attr_spellconcentration", spell.concentration);
-  setFormText(form, "attr_spellduration", details.duration);
-  resetFormSelect(form, "attr_spell_ability");
-  setFormText(form, "attr_innate", "");
-  setFormSelect(form, "attr_spelloutput", "SPELLCARD");
-  resetFormSelect(form, "attr_spellattack");
-  setFormText(form, "attr_spelldamage", "");
-  setFormText(form, "attr_spelldamagetype", "");
-  setFormText(form, "attr_spelldamage2", "");
-  setFormText(form, "attr_spelldamagetype2", "");
-  setFormText(form, "attr_spellhealing", "");
-  setFormCheckbox(form, "attr_spelldmgmod", false);
-  resetFormSelect(form, "attr_spell_damage_progression");
-  resetFormSelect(form, "attr_spellsave");
-  setFormText(form, "attr_spellsavesuccess", "");
-  setFormText(form, "attr_spellhldie", "");
-  resetFormSelect(form, "attr_spellhldietype");
-  setFormText(form, "attr_spellhlbonus", "");
-  resetFormSelect(form, "attr_includedesc");
-  setFormText(form, "attr_spelldescription", stripMarkdownLinks(details.description));
-  setFormText(form, "attr_spellathigherlevels", details.higherLevels ? stripMarkdownLinks(details.higherLevels) : "");
-  setFormText(form, "attr_spellclass", classNames);
-  setFormText(form, "attr_spellsource", spell.source);
+  const textValues: Record<string, string> = {
+    attr_spellname: details.name,
+    attr_spellcastingtime: details.castingTime,
+    attr_spellrange: details.range,
+    attr_spellcomp_materials: components.m ? (components.material ?? "") : "",
+    attr_spellduration: details.duration,
+    attr_spelldescription: stripMarkdownLinks(details.description),
+    attr_spellathigherlevels: details.higherLevels ? stripMarkdownLinks(details.higherLevels) : "",
+    attr_spellclass: classNames,
+    attr_spellsource: spell.source,
+  };
+  for (const [name, value] of Object.entries(textValues)) setFormValue(form, name, value);
+
+  for (const name of [
+    "attr_spelltarget",
+    "attr_innate",
+    "attr_spelldamage",
+    "attr_spelldamagetype",
+    "attr_spelldamage2",
+    "attr_spelldamagetype2",
+    "attr_spellhealing",
+    "attr_spellsavesuccess",
+    "attr_spellhldie",
+    "attr_spellhlbonus",
+  ]) {
+    setFormValue(form, name, "");
+  }
+
+  const checkboxValues: Record<string, boolean> = {
+    attr_spellritual: spell.ritual,
+    attr_spellcomp_v: components.v,
+    attr_spellcomp_s: components.s,
+    attr_spellcomp_m: components.m,
+    attr_spellconcentration: spell.concentration,
+    attr_spelldmgmod: false,
+  };
+  for (const [name, checked] of Object.entries(checkboxValues)) setFormCheckbox(form, name, checked);
+
+  setFormValue(form, "attr_spellschool", spell.school);
+  setFormValue(form, "attr_spelloutput", "SPELLCARD");
+  for (const name of [
+    "attr_spell_ability",
+    "attr_spellattack",
+    "attr_spell_damage_progression",
+    "attr_spellsave",
+    "attr_spellhldietype",
+    "attr_includedesc",
+  ]) {
+    resetFormSelect(form, name);
+  }
+
   commitFormAttributes(form);
 }
 

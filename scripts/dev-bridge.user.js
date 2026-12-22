@@ -70,11 +70,7 @@ if (isTop) {
     output.scrollTop = output.scrollHeight;
   };
 
-  const log = (text) => {
-    output.style.display = "block";
-    output.textContent += `${text}\n`;
-    output.scrollTop = output.scrollHeight;
-  };
+  const log = (text) => setOutput(`${output.textContent}${text}\n`);
 
   const getIframe = () =>
     document.getElementById("character-iframe") || document.querySelector("iframe[name='character-sheet']");
