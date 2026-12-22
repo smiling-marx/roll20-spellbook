@@ -1,5 +1,4 @@
 [fmt]
-ignorePatterns = [".agents"]
 printWidth = 120
 singleQuote = false
 sortImports = true

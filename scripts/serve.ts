@@ -1,12 +1,17 @@
-const file = Bun.file(`${import.meta.dir}/../roll20-spellbook.user.js`);
+const FILENAME = "roll20-spellbook.user.js";
+const PORT = 12020;
+const file = Bun.file(`${import.meta.dir}/../${FILENAME}`);
 
 Bun.serve({
   hostname: "localhost",
-  port: 12020,
+  port: PORT,
   fetch(req) {
     const { pathname } = new URL(req.url);
-    if (pathname !== "/roll20-spellbook.user.js") {
-      return new Response("Not found", { status: 404 });
+    if (pathname !== `/${FILENAME}`) {
+      return new Response("Not found", {
+        status: 404,
+        headers: { "Cache-Control": "no-store" },
+      });
     }
     return new Response(file, {
       headers: {
@@ -17,4 +22,4 @@ Bun.serve({
   },
 });
 
-console.log("Serving http://localhost:12020/roll20-spellbook.user.js");
+console.log(`Serving http://localhost:${PORT}/${FILENAME}`);
