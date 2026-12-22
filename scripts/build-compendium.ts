@@ -10,16 +10,6 @@ const OUTPUT_FILE = `${ROOT_DIR}/src/compendium.json`;
 const USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) roll20-spellbook compendium builder";
 
 const CLASS_CODES = ["b", "c", "d", "p", "r", "s", "k", "w", "a"];
-const SCHOOL_OPTIONS = [
-  "Abjuration",
-  "Conjuration",
-  "Divination",
-  "Enchantment",
-  "Evocation",
-  "Illusion",
-  "Necromancy",
-  "Transmutation",
-];
 const SOURCE_CODES = ["phb", "xge", "tce", "fiz"];
 
 const SCHOOLS = [
@@ -34,18 +24,12 @@ const SCHOOLS = [
 ] as const;
 type School = (typeof SCHOOLS)[number];
 
+const SCHOOL_OPTIONS = SCHOOLS.map((school) => school.charAt(0).toUpperCase() + school.slice(1));
 const SCHOOL_BY_KEY: Record<string, School> = {
-  abjuration: "abjuration",
-  conjuration: "conjuration",
+  ...Object.fromEntries(SCHOOLS.map((school) => [school, school])),
   invocation: "conjuration",
-  divination: "divination",
-  enchantment: "enchantment",
   enchantement: "enchantment",
-  evocation: "evocation",
-  illusion: "illusion",
-  necromancy: "necromancy",
   necromancie: "necromancy",
-  transmutation: "transmutation",
 };
 
 const DESCRIPTION_TAGS = new Set(["a", "br", "em", "strong", "table", "tr", "th", "td"]);
@@ -442,7 +426,21 @@ async function fetchLanguage(language: Language): Promise<{ rows: ListRow[]; boo
     if (!books.has(key)) throw new Error(`${language}: no book block for list title "${row.name}"`);
   }
 
+  console.log(`${language}: ${rows.length} list spells, ${books.size} book spells`);
   return { rows, books };
+}
+
+interface ResolvedSpell {
+  row: ListRow;
+  book: BookSpell;
+}
+
+function resolveItems(language: Language, data: { rows: ListRow[]; books: Map<string, BookSpell> }): ResolvedSpell[] {
+  return data.rows.map((row) => {
+    const book = data.books.get(normalizeTitle(row.name));
+    if (!book) throw new Error(`${language}: missing book data for "${row.name}"`);
+    return { row, book };
+  });
 }
 
 function buildLocalized(row: ListRow, book: BookSpell, language: Language, context: string): LocalizedSpell {
@@ -459,7 +457,10 @@ function buildLocalized(row: ListRow, book: BookSpell, language: Language, conte
     throw new Error(`${context}: name mismatch (list "${row.name}", book "${book.name}")`);
   }
   const durationConcentration = /concentration/i.test(book.duration);
-  if (language === "en" ? row.concentration !== durationConcentration : row.concentration && !durationConcentration) {
+  // The FR list's Concentration column is empty upstream, so only reject false positives there.
+  const concentrationValid =
+    language === "en" ? row.concentration === durationConcentration : !row.concentration || durationConcentration;
+  if (!concentrationValid) {
     throw new Error(`${context}: concentration mismatch (list ${row.concentration}, duration "${book.duration}")`);
   }
 
@@ -482,16 +483,8 @@ async function main(): Promise<void> {
   const en = await fetchLanguage("en");
   const fr = await fetchLanguage("fr");
 
-  const enItems = en.rows.map((row) => {
-    const book = en.books.get(normalizeTitle(row.name));
-    if (!book) throw new Error(`en: missing book data for "${row.name}"`);
-    return { row, book };
-  });
-  const frItems = fr.rows.map((row) => {
-    const book = fr.books.get(normalizeTitle(row.name));
-    if (!book) throw new Error(`fr: missing book data for "${row.name}"`);
-    return { row, book };
-  });
+  const enItems = resolveItems("en", en);
+  const frItems = resolveItems("fr", fr);
 
   const frByVo = new Map<string, (typeof frItems)[number]>();
   for (const item of frItems) {

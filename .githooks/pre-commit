@@ -6,4 +6,5 @@ set -e
 bun fmt --check
 bun check
 bun run build
+bun fmt roll20-spellbook.user.js
 git add roll20-spellbook.user.js

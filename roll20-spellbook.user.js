@@ -26,8 +26,7 @@ function isOpenForm(form) {
   return !!flag?.checked && form.getClientRects().length > 0;
 }
 function ensureStyle() {
-  if (document.getElementById(STYLE_ID))
-    return;
+  if (document.getElementById(STYLE_ID)) return;
   const style = document.createElement("style");
   style.id = STYLE_ID;
   style.textContent = `
@@ -91,8 +90,7 @@ function ensureStyle() {
   document.documentElement.append(style);
 }
 function ensurePopup() {
-  if (popup?.isConnected)
-    return popup;
+  if (popup?.isConnected) return popup;
   popup = document.createElement("div");
   popup.id = POPUP_ID;
   popup.setAttribute("popover", "manual");
@@ -101,8 +99,7 @@ function ensurePopup() {
 }
 function showPopupFor(form) {
   if (!isOpenForm(form)) {
-    if (activeForm === form)
-      closePopup();
+    if (activeForm === form) closePopup();
     return;
   }
   ensureStyle();
@@ -112,74 +109,63 @@ function showPopupFor(form) {
   }
   activeForm = form;
   form.style.setProperty("anchor-name", ANCHOR_NAME);
-  if (!el.matches(":popover-open"))
-    el.showPopover();
+  if (!el.matches(":popover-open")) el.showPopover();
 }
 function closePopup() {
   if (activeForm) {
     activeForm.style.removeProperty("anchor-name");
     activeForm = null;
   }
-  if (popup?.matches(":popover-open"))
-    popup.hidePopover();
+  if (popup?.matches(":popover-open")) popup.hidePopover();
 }
 function openFormFromTarget(target) {
-  if (!(target instanceof Element))
-    return null;
+  if (!(target instanceof Element)) return null;
   const form = target.closest("div.options");
   return form && isOpenForm(form) ? form : null;
 }
-document.addEventListener("click", (event) => {
-  const target = event.target;
-  if (popup?.contains(target))
-    return;
-  const form = openFormFromTarget(target);
-  if (form) {
-    showPopupFor(form);
-    return;
-  }
-  closePopup();
-}, true);
+document.addEventListener(
+  "click",
+  (event) => {
+    const target = event.target;
+    if (popup?.contains(target)) return;
+    const form = openFormFromTarget(target);
+    if (form) {
+      showPopupFor(form);
+      return;
+    }
+    closePopup();
+  },
+  true,
+);
 document.addEventListener("focusin", (event) => {
   const target = event.target;
-  if (!(target instanceof Element))
-    return;
+  if (!(target instanceof Element)) return;
   if (popup?.contains(target)) {
-    if (activeForm && isOpenForm(activeForm))
-      showPopupFor(activeForm);
+    if (activeForm && isOpenForm(activeForm)) showPopupFor(activeForm);
     return;
   }
   const form = openFormFromTarget(target);
-  if (form)
-    showPopupFor(form);
+  if (form) showPopupFor(form);
 });
 document.addEventListener("change", (event) => {
   const target = event.target;
-  if (!(target instanceof HTMLInputElement) || !target.matches("input.options-flag"))
-    return;
+  if (!(target instanceof HTMLInputElement) || !target.matches("input.options-flag")) return;
   const form = spellFormForFlag(target);
-  if (!form)
-    return;
-  if (target.checked && isOpenForm(form))
-    showPopupFor(form);
-  else if (activeForm === form)
-    closePopup();
+  if (!form) return;
+  if (target.checked && isOpenForm(form)) showPopupFor(form);
+  else if (activeForm === form) closePopup();
 });
 document.addEventListener("click", (event) => {
   const target = event.target;
-  if (!(target instanceof Element))
-    return;
+  if (!(target instanceof Element)) return;
   const addButton = target.closest(".repcontrol_add");
-  if (!addButton)
-    return;
+  if (!addButton) return;
   const section = addButton.closest("fieldset, .repcontainer") ?? document;
   setTimeout(() => {
-    if (!section.isConnected)
-      return;
+    if (!section.isConnected) return;
     const spells = section.querySelectorAll(".spell");
     const last = spells[spells.length - 1];
     const form = last?.querySelector("div.options");
-    if (form && isOpenForm(form))
-      showPopupFor(form);
+    if (form && isOpenForm(form)) showPopupFor(form);
   }, 0);
 });
