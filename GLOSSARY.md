@@ -8,6 +8,10 @@ Userscript that helps fill in spell entries on Roll20 D&D 5e (Classic) character
 The inline editor on a Roll20 character sheet where one spell is entered or edited.
 _Avoid_: options block, spell editor, spell popup
 
+**Spell Level**:
+A Spell's level from 0 to 9. A level-0 Spell is a cantrip. A Spell Form belongs to one Spell Level.
+_Avoid_: spell tier, spell rank
+
 **Spell**:
 One spell in the Spellbook, with a stable identity and localized English and French details.
 _Avoid_: spellbook entry, compendium entry, spell record, spell row
