@@ -3,6 +3,7 @@ import spellbookData from "./spellbook.json";
 const POPUP_ID = "spellbook-popup";
 const STYLE_ID = "spellbook-popup-style";
 const ANCHOR_NAME = "--spellbook-active-spell-form";
+const SPELL_FORM_SELECTOR = ".spell div.options";
 
 type Lang = "en" | "fr";
 
@@ -68,11 +69,17 @@ type PopupUi = {
   list: HTMLDivElement;
 };
 
-type SpellRow = {
+type SpellSummary = {
   spell: Spell;
   lang: Lang;
   element: HTMLDetailsElement;
   detailsRendered: boolean;
+};
+
+type SpellSummaryList = {
+  root: HTMLDivElement;
+  summaries: SpellSummary[];
+  empty: HTMLDivElement;
 };
 
 const SPELLS = spellbookData as Spell[];
@@ -189,9 +196,7 @@ let classFilter = "";
 let levelFilter: number | null = null;
 let langOverride: Lang | null = null;
 const expandedSpells = new Set<string>();
-const rowsByLang: Partial<Record<Lang, SpellRow[]>> = {};
-const langLists: Partial<Record<Lang, HTMLDivElement>> = {};
-const emptyByLang: Partial<Record<Lang, HTMLDivElement>> = {};
+const listsByLang: Partial<Record<Lang, SpellSummaryList>> = {};
 let decorateScheduled = false;
 
 const sheetLang: Lang = detectSheetLanguage();
@@ -1113,7 +1118,7 @@ function fillSelect(select: HTMLSelectElement, options: { value: string; label: 
   select.value = value;
 }
 
-function createSpellRow(spell: Spell, lang: Lang): SpellRow {
+function createSpellSummary(spell: Spell, lang: Lang): SpellSummary {
   const strings = STRINGS[lang];
   const details = spell[lang];
   const row = el("details", "sb-spell");
@@ -1154,19 +1159,21 @@ function createSpellRow(spell: Spell, lang: Lang): SpellRow {
   summary.append(fillButton, line1, line2);
   row.append(summary);
 
-  const state: SpellRow = { spell, lang, element: row, detailsRendered: false };
-  row.addEventListener("toggle", () => {
-    if (row.open) {
+  const state: SpellSummary = { spell, lang, element: row, detailsRendered: false };
+  const setExpanded = (open: boolean): void => {
+    if (open) {
       expandedSpells.add(spell.id);
       renderSpellDetails(state);
     } else {
       expandedSpells.delete(spell.id);
     }
-  });
+  };
+  summary.addEventListener("click", () => setExpanded(!row.open));
+  row.addEventListener("toggle", () => setExpanded(row.open));
   return state;
 }
 
-function renderSpellDetails(state: SpellRow): void {
+function renderSpellDetails(state: SpellSummary): void {
   if (state.detailsRendered) return;
   state.detailsRendered = true;
   const { spell, lang, element: row } = state;
@@ -1207,55 +1214,53 @@ function renderSpellDetails(state: SpellRow): void {
   row.append(body);
 }
 
-function syncExpandedRows(lang: Lang): void {
-  for (const row of rowsByLang[lang] ?? []) {
-    const open = expandedSpells.has(row.spell.id);
-    if (row.element.open !== open) row.element.open = open;
-    if (open) renderSpellDetails(row);
+function syncExpandedSummaries(lang: Lang): void {
+  for (const summary of listsByLang[lang]?.summaries ?? []) {
+    const open = expandedSpells.has(summary.spell.id);
+    if (summary.element.open !== open) summary.element.open = open;
+    if (open) renderSpellDetails(summary);
   }
 }
 
-function mountSpellRows(lang: Lang): void {
-  if (langLists[lang]) return;
+function mountSpellSummaries(lang: Lang): void {
+  if (listsByLang[lang]) return;
   const root = el("div", "sb-lang-list");
-  const rows: SpellRow[] = [];
+  const summaries: SpellSummary[] = [];
   const fragment = document.createDocumentFragment();
   for (const spell of SORTED[lang]) {
-    const row = createSpellRow(spell, lang);
-    rows.push(row);
-    fragment.append(row.element);
+    const summary = createSpellSummary(spell, lang);
+    summaries.push(summary);
+    fragment.append(summary.element);
   }
   const empty = el("div", "sb-empty", STRINGS[lang].noSpells);
   empty.hidden = true;
   fragment.append(empty);
   root.append(fragment);
-  langLists[lang] = root;
-  rowsByLang[lang] = rows;
-  emptyByLang[lang] = empty;
+  listsByLang[lang] = { root, summaries, empty };
   popupUi?.list.append(root);
-  syncExpandedRows(lang);
+  syncExpandedSummaries(lang);
 }
 
 function renderList(): void {
   if (!popupUi) return;
   const lang = currentLang();
-  mountSpellRows(lang);
-  syncExpandedRows(lang);
+  mountSpellSummaries(lang);
+  syncExpandedSummaries(lang);
 
   for (const other of ["en", "fr"] as const) {
-    const root = langLists[other];
-    if (root) root.hidden = other !== lang;
+    const list = listsByLang[other];
+    if (list) list.root.hidden = other !== lang;
   }
 
   let count = 0;
-  for (const row of rowsByLang[lang] ?? []) {
-    const spell = row.spell;
+  for (const summary of listsByLang[lang]?.summaries ?? []) {
+    const spell = summary.spell;
     const visible =
       (!classFilter || spell.classes.includes(classFilter)) && (levelFilter === null || spell.level === levelFilter);
-    row.element.hidden = !visible;
+    summary.element.hidden = !visible;
     if (visible) count++;
   }
-  const empty = emptyByLang[lang];
+  const empty = listsByLang[lang]?.empty;
   if (empty) empty.hidden = count > 0;
   popupUi.list.scrollTop = 0;
 }
@@ -1285,7 +1290,9 @@ function syncControls(): void {
   popupUi.frButton.title = "Français";
   popupUi.closeButton.title = strings.close;
   popupUi.closeButton.setAttribute("aria-label", strings.close);
-  updateSpellbookButtons();
+  for (const button of document.querySelectorAll<HTMLButtonElement>("button.sb-spellbook-btn")) {
+    updateSpellbookButton(button);
+  }
   renderList();
 }
 
@@ -1347,10 +1354,6 @@ function updateSpellbookButton(button: HTMLButtonElement): void {
   button.setAttribute("aria-label", strings.spellbookTitle);
 }
 
-function updateSpellbookButtons(): void {
-  document.querySelectorAll<HTMLButtonElement>("button.sb-spellbook-btn").forEach(updateSpellbookButton);
-}
-
 function setActiveButtonExpanded(form: HTMLElement | null, expanded: boolean): void {
   if (!form) return;
   form
@@ -1372,14 +1375,10 @@ function decorateSpellForm(options: HTMLElement): void {
 }
 
 function decorateSpellForms(root: ParentNode = document): void {
-  const selector = ".spell div.options:not([data-spellbook-decorated])";
   const forms: HTMLElement[] = [];
-  if (root instanceof HTMLElement && root.matches(selector)) forms.push(root);
-  root.querySelectorAll<HTMLElement>(selector).forEach((form) => forms.push(form));
-  for (const form of forms) {
-    form.dataset.spellbookDecorated = "true";
-    decorateSpellForm(form);
-  }
+  if (root instanceof HTMLElement && root.matches(SPELL_FORM_SELECTOR)) forms.push(root);
+  root.querySelectorAll<HTMLElement>(SPELL_FORM_SELECTOR).forEach((form) => forms.push(form));
+  for (const form of forms) decorateSpellForm(form);
 }
 
 function scheduleDecorate(): void {
@@ -1400,14 +1399,19 @@ function startDecoratingSpellForms(): void {
     let activeGone = false;
     for (const mutation of mutations) {
       if (activeForm && !activeForm.isConnected) activeGone = true;
-      for (const node of mutation.addedNodes) {
-        if (!(node instanceof Element)) continue;
-        if (
-          node.matches(".spell div.options:not([data-spellbook-decorated])") ||
-          node.querySelector(".spell div.options:not([data-spellbook-decorated])")
-        ) {
+      if (!shouldDecorate) {
+        const targetForm =
+          mutation.target instanceof Element ? mutation.target.closest<HTMLElement>(SPELL_FORM_SELECTOR) : null;
+        if (targetForm && !targetForm.querySelector(":scope > button.sb-spellbook-btn")) {
           shouldDecorate = true;
-          break;
+        } else {
+          for (const node of mutation.addedNodes) {
+            if (!(node instanceof Element)) continue;
+            if (node.matches(SPELL_FORM_SELECTOR) || node.querySelector(SPELL_FORM_SELECTOR)) {
+              shouldDecorate = true;
+              break;
+            }
+          }
         }
       }
       if (shouldDecorate && activeGone) break;
