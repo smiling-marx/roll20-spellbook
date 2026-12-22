@@ -10,6 +10,30 @@ Roll20 spellbook, a TypeScript project (Bun).
 - Typecheck: `bun check`
 - Format: `bun fmt`
 
+## Live sheet testing
+
+Use the browser bridge tools (`browser_targets`, `browser_open`, `browser_query`, etc.), not Windows-MCP and not OpenCode's built-in browser.
+
+1. Call `browser_targets`. If it fails with `disconnected from bridge`, ask the user to restart Firefox, wait for them to confirm, then retry.
+2. Open the sheet in our own tab group, targeting the real Firefox profile:
+
+   ```js
+   await tools.browser_open({
+     group: "spellbook-dev",
+     url: "https://app.roll20.net/characters/sheet/19930737?sheet_shortname=ogl5e",
+     target: "firefox-real-personal",
+     focus: false,
+   });
+   ```
+
+3. Roll20 is slow: wait ~60s (`Start-Sleep -Seconds 60`) and verify the tab title is `New Adventurer | Roll20 Characters`.
+4. The sheet DOM is inside the cross-origin iframe `https://storage.googleapis.com/roll20-cdn/production/legacy-sheets/index.html?...`; `browser_query` on the top page only sees the outer shell and the `#character-iframe` element.
+5. Dev bridge: `scripts/dev-bridge.user.js` is a separate dev-only userscript served by `bun run dev` at `http://localhost:12020/dev-bridge.user.js`. Install it once in Violentmonkey (reopen that URL after pulling changes or restarting the dev server). It matches both the outer page and the legacy-sheet iframe; it is never bundled into `roll20-spellbook.user.js`.
+6. Use the bridge to run JS inside the iframe from a tab loaded after install:
+   - type an expression into `#spellbook-bridge-input` with `browser_type({group:"spellbook-dev", selector:"#spellbook-bridge-input", text:"document.querySelectorAll('.spell').length", submit:true})`;
+   - read the result (plus iframe errors/hello messages) via `browser_get_html({group:"spellbook-dev", selector:"#spellbook-bridge-output"})`.
+7. Close our own `spellbook-dev` tab/group when done; never close the user's own tabs.
+
 ## Agent skills
 
 ### Issue tracker

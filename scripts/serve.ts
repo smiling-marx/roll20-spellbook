@@ -1,13 +1,23 @@
-const FILENAME = "roll20-spellbook.user.js";
+const FILES: Record<string, string> = {
+  "/roll20-spellbook.user.js": `${import.meta.dir}/../roll20-spellbook.user.js`,
+  "/dev-bridge.user.js": `${import.meta.dir}/dev-bridge.user.js`,
+};
 const PORT = 12020;
-const file = Bun.file(`${import.meta.dir}/../${FILENAME}`);
 
 Bun.serve({
   hostname: "localhost",
   port: PORT,
-  fetch(req) {
+  async fetch(req) {
     const { pathname } = new URL(req.url);
-    if (pathname !== `/${FILENAME}`) {
+    const path = FILES[pathname];
+    if (!path) {
+      return new Response("Not found", {
+        status: 404,
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+    const file = Bun.file(path);
+    if (!(await file.exists())) {
       return new Response("Not found", {
         status: 404,
         headers: { "Cache-Control": "no-store" },
@@ -22,4 +32,6 @@ Bun.serve({
   },
 });
 
-console.log(`Serving http://localhost:${PORT}/${FILENAME}`);
+for (const pathname of Object.keys(FILES)) {
+  console.log(`Serving http://localhost:${PORT}${pathname}`);
+}
