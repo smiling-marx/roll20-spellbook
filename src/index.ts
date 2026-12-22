@@ -757,7 +757,10 @@ function ensureStyle(): void {
     }
 
     #${POPUP_ID} .sb-close-btn {
+      display: flex;
       flex: none;
+      align-items: center;
+      justify-content: center;
       width: 26px;
       height: 26px;
       margin: 0;
@@ -768,7 +771,7 @@ function ensureStyle(): void {
       color: #333;
       font: inherit;
       font-size: 16px;
-      line-height: 22px;
+      line-height: 1;
       cursor: pointer;
     }
 
@@ -1064,7 +1067,8 @@ function ensureStyle(): void {
       box-sizing: border-box;
       height: 24px;
       margin: 5px 6px 10px 0;
-      padding: 3px 10px;
+      /* Match .options-done's inline label baseline, which sits 1.5px below center. */
+      padding: 4.5px 10px 1.5px;
       border: 0;
       border-radius: 13px;
       background: #000;
