@@ -24,6 +24,14 @@ _Avoid_: compendium, spell database, spell list
 The Spellbook shown next to a Spell Form, used to pre-fill that form with a chosen spell.
 _Avoid_: compendium popup, spellbook panel, picker, overlay
 
+**Spell Summary**:
+The row in a Spellbook Popup that summarizes one Spell.
+_Avoid_: spell row, spellbook row
+
+**Spell Details**:
+The expanded part of a Spell Summary showing a Spell's facts and description.
+_Avoid_: spell body, full spell
+
 **Fill**:
 Replacing every value in the active Spell Form with a chosen Spell's values. Any existing form data not supplied by the Spellbook is erased.
 _Avoid_: apply, insert, load, autofill

@@ -52,6 +52,9 @@ type Strings = {
   noSpells: string;
   fill: string;
   fillTitle: string;
+  spellbook: string;
+  spellbookTitle: string;
+  close: string;
   classes: Record<string, string>;
   schools: Record<string, string>;
 };
@@ -61,7 +64,15 @@ type PopupUi = {
   levelSelect: HTMLSelectElement;
   enButton: HTMLButtonElement;
   frButton: HTMLButtonElement;
+  closeButton: HTMLButtonElement;
   list: HTMLDivElement;
+};
+
+type SpellRow = {
+  spell: Spell;
+  lang: Lang;
+  element: HTMLDetailsElement;
+  detailsRendered: boolean;
 };
 
 const SPELLS = spellbookData as Spell[];
@@ -92,6 +103,9 @@ const STRINGS: Record<Lang, Strings> = {
     noSpells: "No spells match",
     fill: "Fill",
     fillTitle: "Fill the spell form with {name}. This will erase any existing data.",
+    spellbook: "Spellbook",
+    spellbookTitle: "Open AideDD's spells to pre-fill this form",
+    close: "Close",
     classes: {
       Bard: "Bard",
       Cleric: "Cleric",
@@ -137,6 +151,9 @@ const STRINGS: Record<Lang, Strings> = {
     noSpells: "Aucun sort ne correspond",
     fill: "Remplir",
     fillTitle: "Remplir la fiche de sort avec {name}. Cela effacera toutes les données existantes.",
+    spellbook: "Grimoire",
+    spellbookTitle: "Ouvrir les sorts d'AideDD pour pré-remplir cette fiche",
+    close: "Fermer",
     classes: {
       Bard: "Barde",
       Cleric: "Clerc",
@@ -172,6 +189,10 @@ let classFilter = "";
 let levelFilter: number | null = null;
 let langOverride: Lang | null = null;
 const expandedSpells = new Set<string>();
+const rowsByLang: Partial<Record<Lang, SpellRow[]>> = {};
+const langLists: Partial<Record<Lang, HTMLDivElement>> = {};
+const emptyByLang: Partial<Record<Lang, HTMLDivElement>> = {};
+let decorateScheduled = false;
 
 const sheetLang: Lang = detectSheetLanguage();
 
@@ -731,6 +752,35 @@ function ensureStyle(): void {
       background: #fff;
     }
 
+    #${POPUP_ID} [hidden] {
+      display: none !important;
+    }
+
+    #${POPUP_ID} .sb-close-btn {
+      flex: none;
+      width: 26px;
+      height: 26px;
+      margin: 0;
+      padding: 0;
+      border: 1px solid #999;
+      border-radius: 4px;
+      background: #fff;
+      color: #333;
+      font: inherit;
+      font-size: 16px;
+      line-height: 22px;
+      cursor: pointer;
+    }
+
+    #${POPUP_ID} .sb-close-btn:hover {
+      background: #e7e7e7;
+    }
+
+    #${POPUP_ID} .sb-close-btn:focus-visible {
+      outline: 2px solid #1a5fb4;
+      outline-offset: -2px;
+    }
+
     #${POPUP_ID} .sb-lang-btn {
       display: block;
       height: 24px;
@@ -1004,6 +1054,45 @@ function ensureStyle(): void {
       color: #666;
       text-align: center;
     }
+
+    button.sb-spellbook-btn {
+      display: inline-flex;
+      float: right;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-sizing: border-box;
+      height: 24px;
+      margin: 5px 6px 10px 0;
+      padding: 3px 10px;
+      border: 0;
+      border-radius: 13px;
+      background: #000;
+      color: #fff;
+      font: 700 9px/12px "Helvetica Neue", Helvetica, Arial, sans-serif;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    button.sb-spellbook-btn:hover {
+      opacity: 0.6;
+    }
+
+    button.sb-spellbook-btn:focus-visible {
+      outline: 2px solid #1a5fb4;
+      outline-offset: 2px;
+    }
+
+    button.sb-spellbook-btn .sb-spellbook-label {
+      margin: 0;
+    }
+
+    button.sb-spellbook-btn svg {
+      display: block;
+      flex: none;
+      width: 14px;
+      height: 14px;
+    }
   `;
   document.documentElement.append(style);
 }
@@ -1020,11 +1109,10 @@ function fillSelect(select: HTMLSelectElement, options: { value: string; label: 
   select.value = value;
 }
 
-function buildSpellRow(spell: Spell, lang: Lang): HTMLDetailsElement {
+function createSpellRow(spell: Spell, lang: Lang): SpellRow {
   const strings = STRINGS[lang];
   const details = spell[lang];
   const row = el("details", "sb-spell");
-  if (expandedSpells.has(spell.id)) row.open = true;
 
   const summary = el("summary", "sb-summary");
   const line1 = el("span", "sb-line1");
@@ -1060,6 +1148,26 @@ function buildSpellRow(spell: Spell, lang: Lang): HTMLDetailsElement {
     fillSpellForm(spell, lang);
   });
   summary.append(fillButton, line1, line2);
+  row.append(summary);
+
+  const state: SpellRow = { spell, lang, element: row, detailsRendered: false };
+  row.addEventListener("toggle", () => {
+    if (row.open) {
+      expandedSpells.add(spell.id);
+      renderSpellDetails(state);
+    } else {
+      expandedSpells.delete(spell.id);
+    }
+  });
+  return state;
+}
+
+function renderSpellDetails(state: SpellRow): void {
+  if (state.detailsRendered) return;
+  state.detailsRendered = true;
+  const { spell, lang, element: row } = state;
+  const strings = STRINGS[lang];
+  const details = spell[lang];
 
   const body = el("div", "sb-body");
   const facts = el("div", "sb-facts");
@@ -1092,32 +1200,60 @@ function buildSpellRow(spell: Spell, lang: Lang): HTMLDetailsElement {
     higher.append(higherMarkdown);
     body.append(higher);
   }
+  row.append(body);
+}
 
-  row.append(summary, body);
-  row.addEventListener("toggle", () => {
-    if (row.open) expandedSpells.add(spell.id);
-    else expandedSpells.delete(spell.id);
-  });
-  return row;
+function syncExpandedRows(lang: Lang): void {
+  for (const row of rowsByLang[lang] ?? []) {
+    const open = expandedSpells.has(row.spell.id);
+    if (row.element.open !== open) row.element.open = open;
+    if (open) renderSpellDetails(row);
+  }
+}
+
+function mountSpellRows(lang: Lang): void {
+  if (langLists[lang]) return;
+  const root = el("div", "sb-lang-list");
+  const rows: SpellRow[] = [];
+  const fragment = document.createDocumentFragment();
+  for (const spell of SORTED[lang]) {
+    const row = createSpellRow(spell, lang);
+    rows.push(row);
+    fragment.append(row.element);
+  }
+  const empty = el("div", "sb-empty", STRINGS[lang].noSpells);
+  empty.hidden = true;
+  fragment.append(empty);
+  root.append(fragment);
+  langLists[lang] = root;
+  rowsByLang[lang] = rows;
+  emptyByLang[lang] = empty;
+  popupUi?.list.append(root);
+  syncExpandedRows(lang);
 }
 
 function renderList(): void {
   if (!popupUi) return;
   const lang = currentLang();
-  const list = popupUi.list;
-  const fragment = document.createDocumentFragment();
-  let count = 0;
+  mountSpellRows(lang);
+  syncExpandedRows(lang);
 
-  for (const spell of SORTED[lang]) {
-    if (classFilter && !spell.classes.includes(classFilter)) continue;
-    if (levelFilter !== null && spell.level !== levelFilter) continue;
-    fragment.append(buildSpellRow(spell, lang));
-    count++;
+  for (const other of ["en", "fr"] as const) {
+    const root = langLists[other];
+    if (root) root.hidden = other !== lang;
   }
 
-  if (count === 0) fragment.append(el("div", "sb-empty", STRINGS[lang].noSpells));
-  list.replaceChildren(fragment);
-  list.scrollTop = 0;
+  let count = 0;
+  for (const row of rowsByLang[lang] ?? []) {
+    const spell = row.spell;
+    const visible =
+      (!classFilter || spell.classes.includes(classFilter)) && (levelFilter === null || spell.level === levelFilter);
+    row.element.hidden = !visible;
+    if (visible) count++;
+  }
+  const empty = emptyByLang[lang];
+  if (empty) empty.hidden = count > 0;
+  popupUi.list.scrollTop = 0;
 }
 
 function syncControls(): void {
@@ -1143,6 +1279,9 @@ function syncControls(): void {
   popupUi.enButton.title = "English";
   popupUi.frButton.setAttribute("aria-pressed", String(lang === "fr"));
   popupUi.frButton.title = "Français";
+  popupUi.closeButton.title = strings.close;
+  popupUi.closeButton.setAttribute("aria-label", strings.close);
+  updateSpellbookButtons();
   renderList();
 }
 
@@ -1159,16 +1298,18 @@ function ensurePopup(): HTMLDivElement {
   const langToggle = el("div", "sb-lang-toggle");
   const enButton = el("button", "sb-lang-btn", "EN");
   const frButton = el("button", "sb-lang-btn", "FR");
+  const closeButton = el("button", "sb-close-btn", "×");
   enButton.type = "button";
   frButton.type = "button";
+  closeButton.type = "button";
   langToggle.append(enButton, frButton);
-  filters.append(classSelect, levelSelect, langToggle);
+  filters.append(classSelect, levelSelect, langToggle, closeButton);
   const list = el("div", "sb-list");
   app.append(filters, list);
   popup.append(app);
   document.body.append(popup);
 
-  popupUi = { classSelect, levelSelect, enButton, frButton, list };
+  popupUi = { classSelect, levelSelect, enButton, frButton, closeButton, list };
   classSelect.addEventListener("change", () => {
     classFilter = classSelect.value;
     renderList();
@@ -1185,7 +1326,92 @@ function ensurePopup(): HTMLDivElement {
     langOverride = "fr";
     syncControls();
   });
+  closeButton.addEventListener("click", () => {
+    closePopup();
+  });
   return popup;
+}
+
+const BOOK_ICON =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M16 13h2"/><path d="M16 9h2"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/><path d="M6 13h2"/><path d="M6 9h2"/></svg>';
+
+function updateSpellbookButton(button: HTMLButtonElement): void {
+  const strings = STRINGS[currentLang()];
+  const label = button.querySelector<HTMLElement>(".sb-spellbook-label");
+  if (label) label.textContent = strings.spellbook;
+  button.title = strings.spellbookTitle;
+  button.setAttribute("aria-label", strings.spellbookTitle);
+}
+
+function updateSpellbookButtons(): void {
+  document.querySelectorAll<HTMLButtonElement>("button.sb-spellbook-btn").forEach(updateSpellbookButton);
+}
+
+function setActiveButtonExpanded(form: HTMLElement | null, expanded: boolean): void {
+  if (!form) return;
+  form
+    .querySelector<HTMLButtonElement>(":scope > button.sb-spellbook-btn")
+    ?.setAttribute("aria-expanded", String(expanded));
+}
+
+function decorateSpellForm(options: HTMLElement): void {
+  if (options.querySelector(":scope > button.sb-spellbook-btn")) return;
+  const button = el("button", "sb-spellbook-btn");
+  button.type = "button";
+  button.setAttribute("aria-expanded", "false");
+  button.innerHTML = BOOK_ICON;
+  button.append(el("span", "sb-spellbook-label"));
+  updateSpellbookButton(button);
+  const done = options.querySelector<HTMLElement>(":scope > .options-done");
+  if (done) done.after(button);
+  else options.append(button);
+}
+
+function decorateSpellForms(root: ParentNode = document): void {
+  const selector = ".spell div.options:not([data-spellbook-decorated])";
+  const forms: HTMLElement[] = [];
+  if (root instanceof HTMLElement && root.matches(selector)) forms.push(root);
+  root.querySelectorAll<HTMLElement>(selector).forEach((form) => forms.push(form));
+  for (const form of forms) {
+    form.dataset.spellbookDecorated = "true";
+    decorateSpellForm(form);
+  }
+}
+
+function scheduleDecorate(): void {
+  if (decorateScheduled) return;
+  decorateScheduled = true;
+  queueMicrotask(() => {
+    decorateScheduled = false;
+    decorateSpellForms();
+    if (activeForm && !activeForm.isConnected) closePopup();
+  });
+}
+
+function startDecoratingSpellForms(): void {
+  ensureStyle();
+  decorateSpellForms();
+  const observer = new MutationObserver((mutations) => {
+    let shouldDecorate = false;
+    let activeGone = false;
+    for (const mutation of mutations) {
+      if (activeForm && !activeForm.isConnected) activeGone = true;
+      for (const node of mutation.addedNodes) {
+        if (!(node instanceof Element)) continue;
+        if (
+          node.matches(".spell div.options:not([data-spellbook-decorated])") ||
+          node.querySelector(".spell div.options:not([data-spellbook-decorated])")
+        ) {
+          shouldDecorate = true;
+          break;
+        }
+      }
+      if (shouldDecorate && activeGone) break;
+    }
+    if (activeGone) closePopup();
+    if (shouldDecorate) scheduleDecorate();
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
 }
 
 function showPopupFor(form: HTMLElement): void {
@@ -1197,9 +1423,13 @@ function showPopupFor(form: HTMLElement): void {
   const wasOpen = popup?.matches(":popover-open") ?? false;
   const formChanged = activeForm !== form;
   if (formChanged) {
-    if (activeForm) activeForm.style.removeProperty("anchor-name");
+    if (activeForm) {
+      activeForm.style.removeProperty("anchor-name");
+      setActiveButtonExpanded(activeForm, false);
+    }
     activeForm = form;
     form.style.setProperty("anchor-name", ANCHOR_NAME);
+    setActiveButtonExpanded(form, true);
   }
   if (!wasOpen || formChanged) levelFilter = levelFromForm(form);
   const popupElement = ensurePopup();
@@ -1210,63 +1440,35 @@ function showPopupFor(form: HTMLElement): void {
 function closePopup(): void {
   if (activeForm) {
     activeForm.style.removeProperty("anchor-name");
+    setActiveButtonExpanded(activeForm, false);
     activeForm = null;
   }
   if (popup?.matches(":popover-open")) popup.hidePopover();
-}
-
-function openFormFromTarget(target: EventTarget | null): HTMLElement | null {
-  if (!(target instanceof Element)) return null;
-  const form = target.closest<HTMLElement>("div.options");
-  return form && isOpenForm(form) ? form : null;
 }
 
 document.addEventListener(
   "click",
   (event) => {
     const target = event.target;
-    if (popup?.contains(target as Node)) return;
-    const form = openFormFromTarget(target);
-    if (form) {
-      showPopupFor(form);
-      return;
-    }
-    closePopup();
+    if (!(target instanceof Element)) return;
+    const button = target.closest<HTMLButtonElement>("button.sb-spellbook-btn");
+    if (!button) return;
+    const form = button.closest<HTMLElement>("div.options");
+    if (!form) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (activeForm === form && popup?.matches(":popover-open")) closePopup();
+    else showPopupFor(form);
   },
   true,
 );
-
-document.addEventListener("focusin", (event) => {
-  const target = event.target;
-  if (!(target instanceof Element)) return;
-  if (popup?.contains(target)) {
-    if (activeForm && isOpenForm(activeForm)) showPopupFor(activeForm);
-    return;
-  }
-  const form = openFormFromTarget(target);
-  if (form) showPopupFor(form);
-});
 
 document.addEventListener("change", (event) => {
   const target = event.target;
   if (!(target instanceof HTMLInputElement) || !target.matches("input.options-flag")) return;
   const form = spellFormForFlag(target);
   if (!form) return;
-  if (target.checked && isOpenForm(form)) showPopupFor(form);
-  else if (activeForm === form) closePopup();
+  if (!target.checked && activeForm === form) closePopup();
 });
 
-document.addEventListener("click", (event) => {
-  const target = event.target;
-  if (!(target instanceof Element)) return;
-  const addButton = target.closest(".repcontrol_add");
-  if (!addButton) return;
-  const section = addButton.closest("fieldset, .repcontainer") ?? document;
-  setTimeout(() => {
-    if (!section.isConnected) return;
-    const spells = section.querySelectorAll(".spell");
-    const last = spells[spells.length - 1];
-    const form = last?.querySelector<HTMLElement>("div.options");
-    if (form && isOpenForm(form)) showPopupFor(form);
-  }, 0);
-});
+startDecoratingSpellForms();
