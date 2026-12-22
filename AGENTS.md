@@ -4,7 +4,9 @@ Roll20 spellbook, a TypeScript project (Bun).
 
 ## Commands
 
-- Run: `bun run index.ts`
+- Build: `bun run build`
+- Dev: `bun run dev`
+- Serve: `bun run serve`
 - Typecheck: `bun check`
 - Format: `bun fmt`
 
@@ -30,20 +32,20 @@ Single-context (root `GLOSSARY.md` + `docs/adr/`). See `docs/agents/domain.md`.
 
 The basemind tools are always loaded: call them directly, there is no tool search to run first. The agent tools `agent_post`, `agent_inbox` and `agent_threads` are listed separately; they are needed only when collaborating with other agents. Arguments are exact (an unknown argument is rejected, not ignored), paths are repository-relative, and `line` / `end_line` are 1-based.
 
-| Task | First call |
-|---|---|
-| Where is X defined | `code_symbols {"name":"parse_config"}` |
-| What calls / implements / imports X | `code_refs {"name":"parse_config"}` (add `"relation":"implementations"` or `"importers"`) |
-| Find a string, identifier or comment in code, markdown, config or data files | `code_grep {"pattern":"cache_root("}` (literal; add `"regex":true` for a regex) |
-| Read one function or a line span | `code_read {"path":"src/store.rs","symbol":"open"}` |
-| See what a code file contains without opening it | `code_outline {"path":"src/store.rs"}` |
-| Recent commits, a file's history, or a commit search | `git_log {}` / `git_log {"path":"src/store.rs"}` / `git_log {"query":"fix race"}` |
-| Who last changed a symbol or line span | `git_blame {"path":"src/store.rs","symbol":"open"}` |
-| Working-tree status, or a file's diff | `git_diff {}` / `git_diff {"path":"src/store.rs"}` |
-| Find a file by a fragment of its name or path | `find_files {"query":"readme"}` |
-| Read messages from other agents, find threads, or post to them | `agent_inbox {}` / `agent_threads {"query":"…"}` / `agent_post {"subject":"…","body":"…"}` |
-| Search documents by meaning (PDFs, Office, markdown, notebooks) | `docs_search {"query":"how releases are versioned"}` |
-| Find code by what it does, then read the hit | `code_search {"query":"retry a failed upload with backoff"}` |
+| Task                                                                         | First call                                                                                 |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Where is X defined                                                           | `code_symbols {"name":"parse_config"}`                                                     |
+| What calls / implements / imports X                                          | `code_refs {"name":"parse_config"}` (add `"relation":"implementations"` or `"importers"`)  |
+| Find a string, identifier or comment in code, markdown, config or data files | `code_grep {"pattern":"cache_root("}` (literal; add `"regex":true` for a regex)            |
+| Read one function or a line span                                             | `code_read {"path":"src/store.rs","symbol":"open"}`                                        |
+| See what a code file contains without opening it                             | `code_outline {"path":"src/store.rs"}`                                                     |
+| Recent commits, a file's history, or a commit search                         | `git_log {}` / `git_log {"path":"src/store.rs"}` / `git_log {"query":"fix race"}`          |
+| Who last changed a symbol or line span                                       | `git_blame {"path":"src/store.rs","symbol":"open"}`                                        |
+| Working-tree status, or a file's diff                                        | `git_diff {}` / `git_diff {"path":"src/store.rs"}`                                         |
+| Find a file by a fragment of its name or path                                | `find_files {"query":"readme"}`                                                            |
+| Read messages from other agents, find threads, or post to them               | `agent_inbox {}` / `agent_threads {"query":"…"}` / `agent_post {"subject":"…","body":"…"}` |
+| Search documents by meaning (PDFs, Office, markdown, notebooks)              | `docs_search {"query":"how releases are versioned"}`                                       |
+| Find code by what it does, then read the hit                                 | `code_search {"query":"retry a failed upload with backoff"}`                               |
 
 When a result is unexpectedly empty call `index_status {}`. The index follows your edits: if a result says `stale` or a new file is missing, call `index_rescan {"paths":["src/store.rs"]}` for that file (the one the result names, even if you did not edit it, and any you touched), and `index_rescan {}` only when `index_status` reports an empty index, `degraded` or `rescan_needed`.
 

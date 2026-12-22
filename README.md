@@ -1,23 +1,23 @@
 # roll20-spellbook
 
-To install dependencies:
+Roll20 userscript for the D&D 5 (Classic) spell creation popup.
+
+## Setup
 
 ```bash
 bun install
 ```
 
-To run:
+`bun install` also activates the git hooks via `prepare`.
 
-```bash
-bun run index.ts
-```
+## Commands
 
-To type check:
+- Build: `bun run build` (outputs `roll20-spellbook.user.js`)
+- Dev (watch + localhost server): `bun run dev`
+- Serve only: `bun run serve` (`http://localhost:12020/roll20-spellbook.user.js`)
+- Typecheck: `bun check`
+- Format: `bun fmt`
 
-```bash
-bun check
-```
+## Dev userscript
 
-Run `bun fmt` to format the code.
-
-This project was created using `bun init` in bun v1.4.5. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+Start `bun run dev`, open `http://localhost:12020/roll20-spellbook.user.js` in Violentmonkey, click **Track external edits**, and enable **Reload tab**. Keep the installer tab open.

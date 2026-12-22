@@ -1,13 +1,18 @@
 {
   "name": "roll20-spellbook",
-  "module": "index.ts",
-  "type": "module",
   "private": true,
+  "type": "module",
   "scripts": {
+    "build": "bun build src/index.ts --banner \"$(cat src/banner.ts)\" --target browser --outfile roll20-spellbook.user.js",
+    "watch": "bun build src/index.ts --banner \"$(cat src/banner.ts)\" --target browser --outfile roll20-spellbook.user.js --watch --no-clear-screen",
+    "serve": "bun run scripts/serve.ts",
+    "dev": "concurrently --prefix time \"bun run watch\" \"bun run serve\"",
+    "prepare": "git config core.hooksPath .githooks",
     "typecheck": "bun check"
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "concurrently": "^10.0.7"
   },
   "peerDependencies": {
     "typescript": "^7"
