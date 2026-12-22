@@ -4,25 +4,21 @@ const FILES: Record<string, string> = {
 };
 const PORT = 12020;
 
+const notFound = () =>
+  new Response("Not found", {
+    status: 404,
+    headers: { "Cache-Control": "no-store" },
+  });
+
 Bun.serve({
   hostname: "localhost",
   port: PORT,
   async fetch(req) {
     const { pathname } = new URL(req.url);
     const path = FILES[pathname];
-    if (!path) {
-      return new Response("Not found", {
-        status: 404,
-        headers: { "Cache-Control": "no-store" },
-      });
-    }
+    if (!path) return notFound();
     const file = Bun.file(path);
-    if (!(await file.exists())) {
-      return new Response("Not found", {
-        status: 404,
-        headers: { "Cache-Control": "no-store" },
-      });
-    }
+    if (!(await file.exists())) return notFound();
     return new Response(file, {
       headers: {
         "Content-Type": "text/javascript; charset=utf-8",

@@ -5,14 +5,16 @@ const ANCHOR_NAME = "--spellbook-active-spell-form";
 let popup: HTMLDivElement | null = null;
 let activeForm: HTMLElement | null = null;
 
-function getFlag(form: HTMLElement): HTMLInputElement | null {
-  const wrapper = form.closest(".wrapper");
-  const flag = wrapper?.querySelector<HTMLInputElement>(":scope > input.options-flag");
-  return flag ?? null;
+function getOptionsFlag(form: HTMLElement): HTMLInputElement | null {
+  return form.closest(".wrapper")?.querySelector<HTMLInputElement>("input.options-flag") ?? null;
+}
+
+function spellFormForFlag(flag: HTMLInputElement): HTMLElement | null {
+  return flag.closest(".wrapper")?.querySelector<HTMLElement>("div.options") ?? null;
 }
 
 function isOpenForm(form: HTMLElement): boolean {
-  const flag = getFlag(form);
+  const flag = getOptionsFlag(form);
   return !!flag?.checked && form.getClientRects().length > 0;
 }
 
@@ -35,7 +37,8 @@ function ensureStyle(): void {
       position-anchor: ${ANCHOR_NAME};
       top: anchor(top);
       left: calc(anchor(right) + 8px);
-      position-try-fallbacks: --spellbook-right-above, --spellbook-right-below, --spellbook-left, --spellbook-left-above, --spellbook-left-below;
+      position-try-fallbacks: --spellbook-right-above, --spellbook-right-below, --spellbook-left,
+        --spellbook-left-above, --spellbook-left-below, --spellbook-below, --spellbook-above;
       z-index: 2147483647;
     }
 
@@ -65,6 +68,17 @@ function ensureStyle(): void {
       right: calc(anchor(left) + 8px);
       top: calc(anchor(bottom) + 8px);
     }
+
+    @position-try --spellbook-below {
+      top: calc(anchor(bottom) + 8px);
+      left: anchor(left);
+    }
+
+    @position-try --spellbook-above {
+      top: auto;
+      bottom: calc(anchor(top) + 8px);
+      left: anchor(left);
+    }
   `;
   document.documentElement.append(style);
 }
@@ -78,7 +92,7 @@ function ensurePopup(): HTMLDivElement {
   return popup;
 }
 
-function activate(form: HTMLElement): void {
+function showPopupFor(form: HTMLElement): void {
   if (!isOpenForm(form)) {
     if (activeForm === form) closePopup();
     return;
@@ -101,19 +115,20 @@ function closePopup(): void {
   if (popup?.matches(":popover-open")) popup.hidePopover();
 }
 
-function formFromTarget(target: EventTarget | null): HTMLElement | null {
+function openFormFromTarget(target: EventTarget | null): HTMLElement | null {
   if (!(target instanceof Element)) return null;
-  return target.closest<HTMLElement>("div.options");
+  const form = target.closest<HTMLElement>("div.options");
+  return form && isOpenForm(form) ? form : null;
 }
 
 document.addEventListener(
-  "pointerdown",
+  "click",
   (event) => {
     const target = event.target;
     if (popup?.contains(target as Node)) return;
-    const form = formFromTarget(target);
+    const form = openFormFromTarget(target);
     if (form) {
-      if (isOpenForm(form)) activate(form);
+      showPopupFor(form);
       return;
     }
     closePopup();
@@ -124,18 +139,20 @@ document.addEventListener(
 document.addEventListener("focusin", (event) => {
   const target = event.target;
   if (!(target instanceof Element)) return;
-  if (popup?.contains(target)) return;
-  const form = formFromTarget(target);
-  if (form && isOpenForm(form)) activate(form);
+  if (popup?.contains(target)) {
+    if (activeForm && isOpenForm(activeForm)) showPopupFor(activeForm);
+    return;
+  }
+  const form = openFormFromTarget(target);
+  if (form) showPopupFor(form);
 });
 
 document.addEventListener("change", (event) => {
   const target = event.target;
   if (!(target instanceof HTMLInputElement) || !target.matches("input.options-flag")) return;
-  const wrapper = target.closest(".wrapper");
-  const form = wrapper?.querySelector<HTMLElement>(":scope > div.options");
+  const form = spellFormForFlag(target);
   if (!form) return;
-  if (target.checked && isOpenForm(form)) activate(form);
+  if (target.checked && isOpenForm(form)) showPopupFor(form);
   else if (activeForm === form) closePopup();
 });
 
@@ -144,12 +161,12 @@ document.addEventListener("click", (event) => {
   if (!(target instanceof Element)) return;
   const addButton = target.closest(".repcontrol_add");
   if (!addButton) return;
+  const section = addButton.closest("fieldset, .repcontainer") ?? document;
   setTimeout(() => {
-    if (!addButton.isConnected) return;
-    const section = addButton.closest("fieldset, .repcontainer") ?? document;
+    if (!section.isConnected) return;
     const spells = section.querySelectorAll(".spell");
     const last = spells[spells.length - 1];
     const form = last?.querySelector<HTMLElement>("div.options");
-    if (form && isOpenForm(form)) activate(form);
+    if (form && isOpenForm(form)) showPopupFor(form);
   }, 0);
 });

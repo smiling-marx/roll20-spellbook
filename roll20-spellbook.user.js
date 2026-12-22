@@ -15,18 +15,18 @@ var STYLE_ID = "spellbook-compendium-popup-style";
 var ANCHOR_NAME = "--spellbook-active-spell-form";
 var popup = null;
 var activeForm = null;
-function getFlag(form) {
-  const wrapper = form.closest(".wrapper");
-  const flag = wrapper?.querySelector(":scope > input.options-flag");
-  return flag ?? null;
+function getOptionsFlag(form) {
+  return form.closest(".wrapper")?.querySelector("input.options-flag") ?? null;
+}
+function spellFormForFlag(flag) {
+  return flag.closest(".wrapper")?.querySelector("div.options") ?? null;
 }
 function isOpenForm(form) {
-  const flag = getFlag(form);
+  const flag = getOptionsFlag(form);
   return !!flag?.checked && form.getClientRects().length > 0;
 }
 function ensureStyle() {
-  if (document.getElementById(STYLE_ID))
-    return;
+  if (document.getElementById(STYLE_ID)) return;
   const style = document.createElement("style");
   style.id = STYLE_ID;
   style.textContent = `
@@ -44,7 +44,8 @@ function ensureStyle() {
       position-anchor: ${ANCHOR_NAME};
       top: anchor(top);
       left: calc(anchor(right) + 8px);
-      position-try-fallbacks: --spellbook-right-above, --spellbook-right-below, --spellbook-left, --spellbook-left-above, --spellbook-left-below;
+      position-try-fallbacks: --spellbook-right-above, --spellbook-right-below, --spellbook-left,
+        --spellbook-left-above, --spellbook-left-below, --spellbook-below, --spellbook-above;
       z-index: 2147483647;
     }
 
@@ -74,22 +75,31 @@ function ensureStyle() {
       right: calc(anchor(left) + 8px);
       top: calc(anchor(bottom) + 8px);
     }
+
+    @position-try --spellbook-below {
+      top: calc(anchor(bottom) + 8px);
+      left: anchor(left);
+    }
+
+    @position-try --spellbook-above {
+      top: auto;
+      bottom: calc(anchor(top) + 8px);
+      left: anchor(left);
+    }
   `;
   document.documentElement.append(style);
 }
 function ensurePopup() {
-  if (popup?.isConnected)
-    return popup;
+  if (popup?.isConnected) return popup;
   popup = document.createElement("div");
   popup.id = POPUP_ID;
   popup.setAttribute("popover", "manual");
   document.body.append(popup);
   return popup;
 }
-function activate(form) {
+function showPopupFor(form) {
   if (!isOpenForm(form)) {
-    if (activeForm === form)
-      closePopup();
+    if (activeForm === form) closePopup();
     return;
   }
   ensureStyle();
@@ -99,72 +109,63 @@ function activate(form) {
   }
   activeForm = form;
   form.style.setProperty("anchor-name", ANCHOR_NAME);
-  if (!el.matches(":popover-open"))
-    el.showPopover();
+  if (!el.matches(":popover-open")) el.showPopover();
 }
 function closePopup() {
   if (activeForm) {
     activeForm.style.removeProperty("anchor-name");
     activeForm = null;
   }
-  if (popup?.matches(":popover-open"))
-    popup.hidePopover();
+  if (popup?.matches(":popover-open")) popup.hidePopover();
 }
-function formFromTarget(target) {
-  if (!(target instanceof Element))
-    return null;
-  return target.closest("div.options");
+function openFormFromTarget(target) {
+  if (!(target instanceof Element)) return null;
+  const form = target.closest("div.options");
+  return form && isOpenForm(form) ? form : null;
 }
-document.addEventListener("pointerdown", (event) => {
-  const target = event.target;
-  if (popup?.contains(target))
-    return;
-  const form = formFromTarget(target);
-  if (form) {
-    if (isOpenForm(form))
-      activate(form);
-    return;
-  }
-  closePopup();
-}, true);
+document.addEventListener(
+  "click",
+  (event) => {
+    const target = event.target;
+    if (popup?.contains(target)) return;
+    const form = openFormFromTarget(target);
+    if (form) {
+      showPopupFor(form);
+      return;
+    }
+    closePopup();
+  },
+  true,
+);
 document.addEventListener("focusin", (event) => {
   const target = event.target;
-  if (!(target instanceof Element))
+  if (!(target instanceof Element)) return;
+  if (popup?.contains(target)) {
+    if (activeForm && isOpenForm(activeForm)) showPopupFor(activeForm);
     return;
-  if (popup?.contains(target))
-    return;
-  const form = formFromTarget(target);
-  if (form && isOpenForm(form))
-    activate(form);
+  }
+  const form = openFormFromTarget(target);
+  if (form) showPopupFor(form);
 });
 document.addEventListener("change", (event) => {
   const target = event.target;
-  if (!(target instanceof HTMLInputElement) || !target.matches("input.options-flag"))
-    return;
-  const wrapper = target.closest(".wrapper");
-  const form = wrapper?.querySelector(":scope > div.options");
-  if (!form)
-    return;
-  if (target.checked && isOpenForm(form))
-    activate(form);
-  else if (activeForm === form)
-    closePopup();
+  if (!(target instanceof HTMLInputElement) || !target.matches("input.options-flag")) return;
+  const form = spellFormForFlag(target);
+  if (!form) return;
+  if (target.checked && isOpenForm(form)) showPopupFor(form);
+  else if (activeForm === form) closePopup();
 });
 document.addEventListener("click", (event) => {
   const target = event.target;
-  if (!(target instanceof Element))
-    return;
+  if (!(target instanceof Element)) return;
   const addButton = target.closest(".repcontrol_add");
-  if (!addButton)
-    return;
+  if (!addButton) return;
+  const section = addButton.closest("fieldset, .repcontainer") ?? document;
   setTimeout(() => {
-    if (!addButton.isConnected)
-      return;
-    const section = addButton.closest("fieldset, .repcontainer") ?? document;
+    if (!section.isConnected) return;
     const spells = section.querySelectorAll(".spell");
     const last = spells[spells.length - 1];
     const form = last?.querySelector("div.options");
-    if (form && isOpenForm(form))
-      activate(form);
+    if (form && isOpenForm(form)) showPopupFor(form);
   }, 0);
 });

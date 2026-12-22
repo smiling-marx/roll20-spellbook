@@ -128,17 +128,15 @@ if (isTop) {
     }
     if (data.kind !== "eval") return;
     const { id, code } = data;
+    const fail = (error) => post({ kind: "response", id, ok: false, text: String(error?.stack || error) });
     let result;
     try {
       result = (0, eval)(code);
     } catch (error) {
-      post({ kind: "response", id, ok: false, text: String(error?.stack || error) });
+      fail(error);
       return;
     }
-    Promise.resolve(result).then(
-      (value) => post({ kind: "response", id, ok: true, text: serialize(value) }),
-      (error) => post({ kind: "response", id, ok: false, text: String(error?.stack || error) }),
-    );
+    Promise.resolve(result).then((value) => post({ kind: "response", id, ok: true, text: serialize(value) }), fail);
   });
 
   post({ kind: "hello", href: location.href });
