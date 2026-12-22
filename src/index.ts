@@ -50,6 +50,8 @@ type Strings = {
   concentration: string;
   ritual: string;
   noSpells: string;
+  fill: string;
+  fillTitle: string;
   classes: Record<string, string>;
   schools: Record<string, string>;
 };
@@ -88,6 +90,8 @@ const STRINGS: Record<Lang, Strings> = {
     concentration: "Concentration",
     ritual: "Ritual",
     noSpells: "No spells match",
+    fill: "Fill",
+    fillTitle: "Fill the spell form with {name}. This will erase any existing data.",
     classes: {
       Bard: "Bard",
       Cleric: "Cleric",
@@ -131,6 +135,8 @@ const STRINGS: Record<Lang, Strings> = {
     concentration: "Concentration",
     ritual: "Rituel",
     noSpells: "Aucun sort ne correspond",
+    fill: "Remplir",
+    fillTitle: "Remplir la fiche de sort avec {name}. Cela effacera toutes les données existantes.",
     classes: {
       Bard: "Barde",
       Cleric: "Clerc",
@@ -230,6 +236,154 @@ function matchMarkdownLink(text: string, start: number): MarkdownLink | null {
   const urlEnd = findUnescaped(text, ")", labelEnd + 2);
   if (urlEnd === -1) return null;
   return { label: text.slice(start + 1, labelEnd), url: text.slice(labelEnd + 2, urlEnd), end: urlEnd + 1 };
+}
+
+function stripMarkdownLinks(text: string): string {
+  let result = "";
+  let index = 0;
+  while (index < text.length) {
+    if (text[index] === "\\" && index + 1 < text.length) {
+      result += text[index]! + text[index + 1]!;
+      index += 2;
+      continue;
+    }
+    if (text[index] === "[") {
+      const link = matchMarkdownLink(text, index);
+      if (link) {
+        result += link.label;
+        index = link.end;
+        continue;
+      }
+    }
+    result += text[index]!;
+    index++;
+  }
+  return result;
+}
+
+function dispatchFieldChange(field: HTMLElement): void {
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+  field.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
+type CharacterStore = {
+  updateAttribute: (attributes: Record<string, unknown>) => void;
+};
+
+type SheetVueApp = {
+  config?: { globalProperties?: { $pinia?: { _s?: Map<string, CharacterStore> } } };
+};
+
+function getCharacterStore(): CharacterStore | null {
+  const container = document.getElementById("dialog-window") as (HTMLElement & { __vue_app__?: SheetVueApp }) | null;
+  const store = container?.__vue_app__?.config?.globalProperties?.$pinia?._s?.get("character");
+  return store && typeof store.updateAttribute === "function" ? store : null;
+}
+
+function formAttributeValues(form: HTMLElement): Record<string, string> {
+  const values: Record<string, string> = {};
+  const fields = form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+    'input[name^="attr_"]:not([type="hidden"]), select[name^="attr_"], textarea[name^="attr_"]',
+  );
+  for (const field of fields) {
+    const name = field.name.replace(/^attr_/, "");
+    if (name === "options-flag") continue;
+    values[name] =
+      field instanceof HTMLInputElement && field.type === "checkbox"
+        ? field.checked
+          ? field.value
+          : "0"
+        : field.value;
+  }
+  return values;
+}
+
+function commitFormAttributes(form: HTMLElement): void {
+  const values = formAttributeValues(form);
+  const store = getCharacterStore();
+  if (store) {
+    const group = form.closest<HTMLElement>(".repcontainer")?.dataset.groupname?.replace(/^repeating_/, "");
+    const row = form.closest<HTMLElement>(".repitem")?.dataset.reprowid;
+    store.updateAttribute(group && row ? { repeating: { [group]: { [row]: values } } } : values);
+    return;
+  }
+  for (const field of form.querySelectorAll<HTMLElement>(
+    'input:not([type="hidden"]):not([name="attr_options-flag"])[name^="attr_"], select[name^="attr_"], textarea[name^="attr_"]',
+  )) {
+    dispatchFieldChange(field);
+  }
+}
+
+function setFormText(form: HTMLElement, name: string, value: string): void {
+  const field = form.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+    `input:not([type="checkbox"]):not([type="hidden"])[name="${name}"], textarea[name="${name}"]`,
+  );
+  if (!field) return;
+  field.value = value;
+}
+
+function setFormSelect(form: HTMLElement, name: string, value: string): void {
+  const field = form.querySelector<HTMLSelectElement>(`select[name="${name}"]`);
+  if (!field) return;
+  field.value = value;
+}
+
+function resetFormSelect(form: HTMLElement, name: string): void {
+  const field = form.querySelector<HTMLSelectElement>(`select[name="${name}"]`);
+  if (!field) return;
+  setFormSelect(form, name, field.options[0]?.value ?? "");
+}
+
+function setFormCheckbox(form: HTMLElement, name: string, checked: boolean): void {
+  const field = form.querySelector<HTMLInputElement>(`input[type="checkbox"][name="${name}"]`);
+  if (!field) return;
+  field.checked = checked;
+}
+
+function fillSpellForm(spell: Spell, lang: Lang): void {
+  const form = activeForm;
+  if (!form || !isOpenForm(form)) return;
+  const details = spell[lang];
+  const components = details.components;
+  const classNames = spell.classes
+    .map((name) => classLabel(name, lang))
+    .sort((a, b) => a.localeCompare(b, lang))
+    .join(", ");
+
+  setFormText(form, "attr_spellname", details.name);
+  setFormSelect(form, "attr_spellschool", spell.school);
+  setFormCheckbox(form, "attr_spellritual", spell.ritual);
+  setFormText(form, "attr_spellcastingtime", details.castingTime);
+  setFormText(form, "attr_spellrange", details.range);
+  setFormText(form, "attr_spelltarget", "");
+  setFormCheckbox(form, "attr_spellcomp_v", components.v);
+  setFormCheckbox(form, "attr_spellcomp_s", components.s);
+  setFormCheckbox(form, "attr_spellcomp_m", components.m);
+  setFormText(form, "attr_spellcomp_materials", components.m ? (components.material ?? "") : "");
+  setFormCheckbox(form, "attr_spellconcentration", spell.concentration);
+  setFormText(form, "attr_spellduration", details.duration);
+  resetFormSelect(form, "attr_spell_ability");
+  setFormText(form, "attr_innate", "");
+  setFormSelect(form, "attr_spelloutput", "SPELLCARD");
+  resetFormSelect(form, "attr_spellattack");
+  setFormText(form, "attr_spelldamage", "");
+  setFormText(form, "attr_spelldamagetype", "");
+  setFormText(form, "attr_spelldamage2", "");
+  setFormText(form, "attr_spelldamagetype2", "");
+  setFormText(form, "attr_spellhealing", "");
+  setFormCheckbox(form, "attr_spelldmgmod", false);
+  resetFormSelect(form, "attr_spell_damage_progression");
+  resetFormSelect(form, "attr_spellsave");
+  setFormText(form, "attr_spellsavesuccess", "");
+  setFormText(form, "attr_spellhldie", "");
+  resetFormSelect(form, "attr_spellhldietype");
+  setFormText(form, "attr_spellhlbonus", "");
+  resetFormSelect(form, "attr_includedesc");
+  setFormText(form, "attr_spelldescription", stripMarkdownLinks(details.description));
+  setFormText(form, "attr_spellathigherlevels", details.higherLevels ? stripMarkdownLinks(details.higherLevels) : "");
+  setFormText(form, "attr_spellclass", classNames);
+  setFormText(form, "attr_spellsource", spell.source);
+  commitFormAttributes(form);
 }
 
 function findClosingDelimiter(text: string, delimiter: string, from: number): number {
@@ -598,10 +752,68 @@ function ensureStyle(): void {
     }
 
     #${POPUP_ID} .sb-summary {
+      position: relative;
       display: block;
       padding: 6px 10px;
       list-style: none;
       cursor: pointer;
+      transition: padding-left 200ms ease;
+    }
+
+    #${POPUP_ID} .sb-spell:hover .sb-summary,
+    #${POPUP_ID} .sb-spell:focus-within .sb-summary {
+      padding-left: 58px;
+    }
+
+    #${POPUP_ID} .sb-fill-btn {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      width: 50px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-right: 1px solid #e3e3e3;
+      border-radius: 0;
+      background: #f2f2f2;
+      color: #222;
+      font: inherit;
+      cursor: pointer;
+      transform: translateX(-100%);
+      transition: transform 200ms ease;
+    }
+
+    #${POPUP_ID} .sb-spell:hover .sb-fill-btn,
+    #${POPUP_ID} .sb-spell:focus-within .sb-fill-btn {
+      transform: translateX(0);
+    }
+
+    #${POPUP_ID} .sb-fill-btn:hover {
+      background: #e7e7e7;
+    }
+
+    #${POPUP_ID} .sb-fill-btn:focus-visible {
+      outline: 2px solid #1a5fb4;
+      outline-offset: -2px;
+    }
+
+    #${POPUP_ID} .sb-fill-icon {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 14px;
+    }
+
+    #${POPUP_ID} .sb-fill-label {
+      font-size: 9px;
+      font-weight: 600;
+      line-height: 11px;
+      white-space: nowrap;
     }
 
     #${POPUP_ID} .sb-summary::-webkit-details-marker {
@@ -819,7 +1031,19 @@ function buildSpellRow(spell: Spell, lang: Lang): HTMLDetailsElement {
     document.createTextNode(" · "),
     withTitle(el("span", "sb-meta-text", details.range), `${strings.rangeLabel}: ${details.range}`),
   );
-  summary.append(line1, line2);
+
+  const fillTitle = strings.fillTitle.replace("{name}", details.name);
+  const fillButton = el("button", "sb-fill-btn");
+  fillButton.type = "button";
+  fillButton.title = fillTitle;
+  fillButton.setAttribute("aria-label", fillTitle);
+  fillButton.append(el("span", "sb-fill-icon", "‹"), el("span", "sb-fill-label", strings.fill));
+  fillButton.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    fillSpellForm(spell, lang);
+  });
+  summary.append(fillButton, line1, line2);
 
   const body = el("div", "sb-body");
   const facts = el("div", "sb-facts");

@@ -24,6 +24,10 @@ _Avoid_: compendium, spell database, spell list
 The Spellbook shown next to a Spell Form, used to pre-fill that form with a chosen spell.
 _Avoid_: compendium popup, spellbook panel, picker, overlay
 
+**Fill**:
+Replacing every value in the active Spell Form with a chosen Spell's values. Any existing form data not supplied by the Spellbook is erased.
+_Avoid_: apply, insert, load, autofill
+
 **AideDD's Spell List**:
 The external bilingual list of D&D 5e spells that the Spellbook is built from.
 _Avoid_: compendium, spell database
