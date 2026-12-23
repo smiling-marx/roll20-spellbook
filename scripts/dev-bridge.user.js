@@ -2,6 +2,7 @@
 // @name         Roll20 Spellbook Dev Bridge
 // @namespace    https://github.com/smiling-marx/roll20-spellbook
 // @match        https://app.roll20.net/characters/sheet/*
+// @match        https://app.roll20.net/editor/*
 // @match        https://storage.googleapis.com/roll20-cdn/production/legacy-sheets/*
 // @grant        none
 // @run-at       document-idle
@@ -73,19 +74,60 @@ if (isTop) {
   const log = (text) => setOutput(`${output.textContent}${text}\n`);
 
   const getIframe = () =>
-    document.getElementById("character-iframe") || document.querySelector("iframe[name='character-sheet']");
+    document.getElementById("character-iframe") ||
+    document.querySelector("iframe[name='character-sheet']") ||
+    document.querySelector("iframe[name^='iframe_']");
 
   let nextId = 1;
   const pending = new Map();
+  let topEvalId = 0;
+
+  const respond = (id, code, ok, text) => {
+    setOutput(`>>> ${code}\n${ok ? "" : "ERROR: "}${text}\n`);
+  };
+
+  const evalInWindow = (win, id, code) => {
+    let result;
+    try {
+      result = win.eval(code);
+    } catch (error) {
+      respond(id, code, false, String(error?.stack || error));
+      return;
+    }
+    Promise.resolve(result).then(
+      (value) => respond(id, code, true, serialize(value)),
+      (error) => respond(id, code, false, String(error?.stack || error)),
+    );
+  };
 
   input.addEventListener("keydown", (event) => {
     if (event.key !== "Enter") return;
-    const code = input.value.trim();
-    if (!code) return;
+    const raw = input.value.trim();
+    if (!raw) return;
     input.value = "";
+    if (raw.startsWith("top:")) {
+      const code = raw.slice(4).trim();
+      const id = --topEvalId;
+      respond(id, code, true, "…");
+      evalInWindow(window, id, code);
+      return;
+    }
+    const code = raw;
     const iframe = getIframe();
     if (!iframe?.contentWindow) {
       log("bridge: no sheet iframe found");
+      return;
+    }
+    let sameOrigin = false;
+    try {
+      sameOrigin = Boolean(iframe.contentDocument);
+    } catch {
+      sameOrigin = false;
+    }
+    if (sameOrigin) {
+      const id = --topEvalId;
+      respond(id, code, true, "…");
+      evalInWindow(iframe.contentWindow, id, code);
       return;
     }
     const id = nextId++;

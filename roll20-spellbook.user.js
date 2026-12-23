@@ -2,6 +2,7 @@
 // @name        Roll20 Spellbook
 // @namespace   https://github.com/smiling-marx/roll20-spellbook
 // @match       https://storage.googleapis.com/roll20-cdn/production/legacy-sheets/*
+// @match       https://app.roll20.net/editor/*
 // @grant       none
 // @version     0.1
 // @author      smiling-marx
@@ -1977,10 +1978,10 @@ Vous devez désigner un sanctuaire en lançant ce sort dans un lieu, comme un te
 Once before the spell ends, you can give yourself advantage on one weapon attack roll on your turn. That attack deals an extra 1d8 force damage on a hit. Whether you hit or miss, your walking speed increases by 30 feet until the end of that turn.`,higherLevels:null},fr:{name:"Frappe du zéphyr",castingTime:"1 action bonus",range:"personnelle",components:{v:!0,s:!1,m:!1,material:null},duration:"concentration, jusqu'à 1 minute",description:`Vous vous déplacez comme le vent. Tant que le sort n'est pas terminé, votre mouvement ne provoque pas d'attaques d'opportunité.  
 Une fois avant que le sort ne se termine, vous pouvez vous donner un avantage à un jet d'attaque avec une arme à votre tour. Cette attaque inflige 1d8 dégâts de force supplémentaires si elle touche. Que vous touchiez ou non, votre vitesse augmente de 9 mètres jusqu'à la fin de ce tour.`,higherLevels:null}},{id:"zone-of-truth",level:2,school:"enchantment",concentration:!1,ritual:!1,classes:["Bard","Cleric","Paladin"],source:"Player's Handbook (SRD)",en:{name:"Zone of Truth",castingTime:"1 action",range:"60 feet",components:{v:!0,s:!0,m:!1,material:null},duration:"10 minutes",description:`You create a magical zone that guards against deception in a 15-foot-radius sphere centered on a point of your choice within range. Until the spell ends, a creature that enters the spell's area for the first time on a turn or starts its turn there must make a Charisma saving throw. On a failed save, a creature can't speak a deliberate lie while in the radius. You know whether each creature succeeds or fails on its saving throw.  
 An affected creature is aware of the spell and can thus avoid answering questions to which it would normally respond with a lie. Such a creature can be evasive in its answers as long as it remains within the boundaries of the truth.`,higherLevels:null},fr:{name:"Zone de vérité",castingTime:"1 action",range:"18 mètres",components:{v:!0,s:!0,m:!1,material:null},duration:"10 minutes",description:`Vous créez une zone magique qui protège de la tromperie dans une sphère de 4,50 mètres de rayon centrée sur un point de votre choix à portée. Jusqu'à la dissipation du sort, une créature qui pénètre dans la zone du sort pour la première fois lors d'un tour ou qui y débute son tour, doit effectuer un jet de sauvegarde de Charisme. En cas d'échec, une créature ne peut pas délibérément dire un mensonge tant qu'elle se trouve dans la zone. Vous savez par ailleurs si une créature a réussi ou non son jet de sauvegarde.  
-Une créature affectée est consciente du sort et peut ainsi éviter de répondre à des questions auxquelles elle aurait normalement répondu par un mensonge. Une telle créature peut rester évasive dans ses réponses tant qu'elles restent dans les limites de la vérité.`,higherLevels:null}}];var r="spellbook-popup",G="spellbook-popup-style",K="--spellbook-active-spell-form",T=".spell div.options",P=B,oe=[...new Set(P.flatMap((e)=>e.classes))].sort((e,t)=>e.localeCompare(t,"en")),y={en:{allClasses:"All classes",allLevels:"All levels",cantrip:"Cantrip",level:"Level {n}",classLabel:"Class",levelLabel:"Level",languageLabel:"Language",schoolLabel:"School",castingTimeLabel:"Casting time",rangeLabel:"Range",durationLabel:"Duration",materialLabel:"Material",classesLabel:"Classes",sourceLabel:"Source",higherLevels:"At Higher Levels",verbal:"Verbal component",somatic:"Somatic component",material:"Material component",concentration:"Concentration",ritual:"Ritual",noSpells:"No spells match",fill:"Fill",fillTitle:"Fill the spell form with {name}. This will erase any existing data.",spellbook:"Spellbook",spellbookTitle:"Open AideDD's spells to pre-fill this form",close:"Close",classes:{Bard:"Bard",Cleric:"Cleric",Druid:"Druid",Paladin:"Paladin",Ranger:"Ranger",Sorcerer:"Sorcerer",Warlock:"Warlock",Wizard:"Wizard"},schools:{abjuration:"Abjuration",conjuration:"Conjuration",divination:"Divination",enchantment:"Enchantment",evocation:"Evocation",illusion:"Illusion",necromancy:"Necromancy",transmutation:"Transmutation"}},fr:{allClasses:"Toutes les classes",allLevels:"Tous les niveaux",cantrip:"Tour de magie",level:"Niveau {n}",classLabel:"Classe",levelLabel:"Niveau",languageLabel:"Langue",schoolLabel:"École",castingTimeLabel:"Temps d'incantation",rangeLabel:"Portée",durationLabel:"Durée",materialLabel:"Matériau",classesLabel:"Classes",sourceLabel:"Source",higherLevels:"Aux niveaux supérieurs",verbal:"Composante verbale",somatic:"Composante somatique",material:"Composante matérielle",concentration:"Concentration",ritual:"Rituel",noSpells:"Aucun sort ne correspond",fill:"Remplir",fillTitle:"Remplir la fiche de sort avec {name}. Cela effacera toutes les données existantes.",spellbook:"Grimoire",spellbookTitle:"Ouvrir les sorts d'AideDD pour pré-remplir cette fiche",close:"Fermer",classes:{Bard:"Barde",Cleric:"Clerc",Druid:"Druide",Paladin:"Paladin",Ranger:"Rôdeur",Sorcerer:"Ensorceleur",Warlock:"Sorcier",Wizard:"Magicien"},schools:{abjuration:"Abjuration",conjuration:"Invocation",divination:"Divination",enchantment:"Enchantement",evocation:"Évocation",illusion:"Illusion",necromancy:"Nécromancie",transmutation:"Transmutation"}}},ie={en:[...P].sort((e,t)=>e.en.name.localeCompare(t.en.name,"en")),fr:[...P].sort((e,t)=>e.fr.name.localeCompare(t.fr.name,"fr"))},g=null,h=null,m=null,k=null,S="",w=null,A=null,E=new Set,q={},x=!1,ue=le();function le(){let e=new URLSearchParams(location.search).get("language")?.toLowerCase();if(e?.startsWith("fr"))return"fr";if(e?.startsWith("en"))return"en";return document.documentElement.lang.toLowerCase().startsWith("fr")?"fr":"en"}function H(){return A??ue}function U(e,t){return y[t].classes[e]??e}function ce(e,t){return y[t].schools[e]??e}function u(e,t,a){let n=document.createElement(e);if(t)n.className=t;if(a!==void 0)n.textContent=a;return n}function v(e,t,a=""){let n=u("span",a?`sb-pill ${a}`:"sb-pill",e);return n.title=t,n}function C(e,t){return e.title=t,e}function X(e,t,a){for(let n=a;n<e.length;n++){if(e[n]==="\\"){n++;continue}if(e[n]===t)return n}return-1}function M(e,t){let a=X(e,"]",t+1);if(a===-1||e[a+1]!=="(")return null;let n=X(e,")",a+2);if(n===-1)return null;return{label:e.slice(t+1,a),url:e.slice(a+2,n),end:n+1}}function J(e){let t="",a=0;while(a<e.length){if(e[a]==="\\"&&a+1<e.length){t+=e[a]+e[a+1],a+=2;continue}if(e[a]==="["){let n=M(e,a);if(n){t+=n.label,a=n.end;continue}}t+=e[a],a++}return t}function de(){let t=document.getElementById("dialog-window")?.__vue_app__?.config?.globalProperties?.$pinia?._s?.get("character");return t&&typeof t.updateAttribute==="function"?t:null}function Z(e){return[...e.querySelectorAll('input:not([type="hidden"]):not([name="attr_options-flag"])[name^="attr_"], select[name^="attr_"], textarea[name^="attr_"]')]}function me(e){let t={};for(let a of Z(e)){let n=a.name.replace(/^attr_/,"");t[n]=a instanceof HTMLInputElement&&a.type==="checkbox"?a.checked?a.value:"0":a.value}return t}function he(e){let t=me(e),a=de();if(a){let o=e.closest(".repcontainer")?.dataset.groupname?.replace(/^repeating_/,""),i=e.closest(".repitem")?.dataset.reprowid;a.updateAttribute(o&&i?{repeating:{[o]:{[i]:t}}}:t);return}let n=Z(e),s=()=>{let o=n.shift();if(!o)return;o.dispatchEvent(new Event("input",{bubbles:!0})),o.dispatchEvent(new Event("change",{bubbles:!0})),setTimeout(s,520)};s()}function L(e,t,a){let n=e.querySelector(`input:not([type="checkbox"]):not([type="hidden"])[name="${t}"], select[name="${t}"], textarea[name="${t}"]`);if(n)n.value=a}function pe(e,t){let a=e.querySelector(`select[name="${t}"]`);if(!a)return;L(e,t,a.options[0]?.value??"")}function fe(e,t,a){let n=e.querySelector(`input[type="checkbox"][name="${t}"]`);if(!n)return;n.checked=a}function ge(e,t){let a=m;if(!a||!V(a))return;let n=e[t],s=n.components,o=e.classes.map((l)=>U(l,t)).sort((l,d)=>l.localeCompare(d,t)).join(", "),i={attr_spellname:n.name,attr_spellcastingtime:n.castingTime,attr_spellrange:n.range,attr_spellcomp_materials:s.m?s.material??"":"",attr_spellduration:n.duration,attr_spelldescription:J(n.description),attr_spellathigherlevels:n.higherLevels?J(n.higherLevels):"",attr_spellclass:o,attr_spellsource:e.source};for(let[l,d]of Object.entries(i))L(a,l,d);for(let l of["attr_spelltarget","attr_innate","attr_spelldamage","attr_spelldamagetype","attr_spelldamage2","attr_spelldamagetype2","attr_spellhealing","attr_spellsavesuccess","attr_spellhldie","attr_spellhlbonus"])L(a,l,"");let c={attr_spellritual:e.ritual,attr_spellcomp_v:s.v,attr_spellcomp_s:s.s,attr_spellcomp_m:s.m,attr_spellconcentration:e.concentration,attr_spelldmgmod:!1};for(let[l,d]of Object.entries(c))fe(a,l,d);L(a,"attr_spellschool",e.school),L(a,"attr_spelloutput","SPELLCARD");for(let l of["attr_spell_ability","attr_spellattack","attr_spell_damage_progression","attr_spellsave","attr_spellhldietype","attr_includedesc"])pe(a,l);he(a)}function D(e,t,a){let n=a;while(n<e.length){if(e[n]==="\\"){n+=2;continue}if(e[n]==="["){let s=M(e,n);if(s){n=s.end;continue}}if(e.startsWith(t,n))return n;n++}return-1}function W(e,t,a){let n=document.createElement(t);z(n,a),e.appendChild(n)}function z(e,t){let a="",n=()=>{if(!a)return;e.appendChild(document.createTextNode(a)),a=""},s=0;while(s<t.length){let o=t[s];if(o==="\\"&&s+1<t.length&&"\\`*_[]{}()#+-.!|>".includes(t[s+1])){a+=t[s+1],s+=2;continue}if(o==="["){let i=M(t,s);if(i){if(n(),/^(https?:|mailto:)/i.test(i.url)){let c=document.createElement("a");c.className="sb-md-link",c.href=i.url,c.target="_blank",c.rel="noopener noreferrer",z(c,i.label),e.appendChild(c)}else z(e,i.label);s=i.end;continue}}if(t.startsWith("**_",s)){let i=D(t,"_**",s+3);if(i!==-1){n();let c=document.createElement("strong");W(c,"em",t.slice(s+3,i)),e.appendChild(c),s=i+3;continue}}if(t.startsWith("**",s)){let i=D(t,"**",s+2);if(i!==-1){n(),W(e,"strong",t.slice(s+2,i)),s=i+2;continue}}if(o==="*"||o==="_"){let i=D(t,o,s+1);if(i!==-1){n(),W(e,"em",t.slice(s+1,i)),s=i+1;continue}}a+=o,s++}n()}function ve(e){let t=e.trim().split("|");if(t[0]==="")t.shift();if(t[t.length-1]==="")t.pop();return t.map((a)=>a.trim())}function I(e){return e.length>0&&e.every((t)=>/^:?-{1,}:?$/.test(t))}function be(e){let t=u("div","sb-table-wrap"),a=u("table","sb-md-table"),n=e.map(ve),s=null;if(n.length>=2&&I(n[1]))s=n[0],n.splice(0,2);else if(n.length>=1&&I(n[0]))n.shift();if(s){let i=u("thead"),c=u("tr");for(let l of s){let d=u("th");z(d,l),c.append(d)}i.append(c),a.append(i)}let o=u("tbody");for(let i of n){if(I(i))continue;let c=u("tr");for(let l of i){let d=u("td");z(d,l),c.append(d)}o.append(c)}return a.append(o),t.append(a),t}function N(e){let t=document.createDocumentFragment(),a=e.replace(/\r\n?/g,`
+Une créature affectée est consciente du sort et peut ainsi éviter de répondre à des questions auxquelles elle aurait normalement répondu par un mensonge. Une telle créature peut rester évasive dans ses réponses tant qu'elles restent dans les limites de la vérité.`,higherLevels:null}}];var s="spellbook-popup",G="spellbook-popup-style",Z="--spellbook-active-spell-form",T=".spell div.options",P=B,ue=[...new Set(P.flatMap((e)=>e.classes))].sort((e,t)=>e.localeCompare(t,"en")),y={en:{allClasses:"All classes",allLevels:"All levels",cantrip:"Cantrip",level:"Level {n}",classLabel:"Class",levelLabel:"Level",languageLabel:"Language",schoolLabel:"School",castingTimeLabel:"Casting time",rangeLabel:"Range",durationLabel:"Duration",materialLabel:"Material",classesLabel:"Classes",sourceLabel:"Source",higherLevels:"At Higher Levels",verbal:"Verbal component",somatic:"Somatic component",material:"Material component",concentration:"Concentration",ritual:"Ritual",noSpells:"No spells match",fill:"Fill",fillTitle:"Fill the spell form with {name}. This will erase any existing data.",spellbook:"Spellbook",spellbookTitle:"Open AideDD's spells to pre-fill this form",close:"Close",classes:{Bard:"Bard",Cleric:"Cleric",Druid:"Druid",Paladin:"Paladin",Ranger:"Ranger",Sorcerer:"Sorcerer",Warlock:"Warlock",Wizard:"Wizard"},schools:{abjuration:"Abjuration",conjuration:"Conjuration",divination:"Divination",enchantment:"Enchantment",evocation:"Evocation",illusion:"Illusion",necromancy:"Necromancy",transmutation:"Transmutation"}},fr:{allClasses:"Toutes les classes",allLevels:"Tous les niveaux",cantrip:"Tour de magie",level:"Niveau {n}",classLabel:"Classe",levelLabel:"Niveau",languageLabel:"Langue",schoolLabel:"École",castingTimeLabel:"Temps d'incantation",rangeLabel:"Portée",durationLabel:"Durée",materialLabel:"Matériau",classesLabel:"Classes",sourceLabel:"Source",higherLevels:"Aux niveaux supérieurs",verbal:"Composante verbale",somatic:"Composante somatique",material:"Composante matérielle",concentration:"Concentration",ritual:"Rituel",noSpells:"Aucun sort ne correspond",fill:"Remplir",fillTitle:"Remplir la fiche de sort avec {name}. Cela effacera toutes les données existantes.",spellbook:"Grimoire",spellbookTitle:"Ouvrir les sorts d'AideDD pour pré-remplir cette fiche",close:"Fermer",classes:{Bard:"Barde",Cleric:"Clerc",Druid:"Druide",Paladin:"Paladin",Ranger:"Rôdeur",Sorcerer:"Ensorceleur",Warlock:"Sorcier",Wizard:"Magicien"},schools:{abjuration:"Abjuration",conjuration:"Invocation",divination:"Divination",enchantment:"Enchantement",evocation:"Évocation",illusion:"Illusion",necromancy:"Nécromancie",transmutation:"Transmutation"}}},le={en:[...P].sort((e,t)=>e.en.name.localeCompare(t.en.name,"en")),fr:[...P].sort((e,t)=>e.fr.name.localeCompare(t.fr.name,"fr"))},g=null,h=null,m=null,k=null,S="",w=null,A=null,E=new Set,q={},x=!1,ce=de();function X(e,t){let a=new URLSearchParams(e).get("language")?.toLowerCase();if(a?.startsWith("fr"))return"fr";if(a?.startsWith("en"))return"en";let n=t.toLowerCase();if(n.startsWith("fr"))return"fr";if(n.startsWith("en"))return"en";return null}function ee(){let e=[];if(window.parent!==window)e.push(window.parent);if(window.opener&&!e.includes(window.opener))e.push(window.opener);return e}function de(){let e=X(location.search,document.documentElement.lang);if(e)return e;for(let t of ee())try{let a=X(t.location.search,t.document.documentElement.lang);if(a)return a}catch{}return"en"}function H(){return A??ce}function U(e,t){return y[t].classes[e]??e}function me(e,t){return y[t].schools[e]??e}function u(e,t,a){let n=document.createElement(e);if(t)n.className=t;if(a!==void 0)n.textContent=a;return n}function v(e,t,a=""){let n=u("span",a?`sb-pill ${a}`:"sb-pill",e);return n.title=t,n}function C(e,t){return e.title=t,e}function J(e,t,a){for(let n=a;n<e.length;n++){if(e[n]==="\\"){n++;continue}if(e[n]===t)return n}return-1}function M(e,t){let a=J(e,"]",t+1);if(a===-1||e[a+1]!=="(")return null;let n=J(e,")",a+2);if(n===-1)return null;return{label:e.slice(t+1,a),url:e.slice(a+2,n),end:n+1}}function N(e){let t="",a=0;while(a<e.length){if(e[a]==="\\"&&a+1<e.length){t+=e[a]+e[a+1],a+=2;continue}if(e[a]==="["){let n=M(e,a);if(n){t+=n.label,a=n.end;continue}}t+=e[a],a++}return t}function he(){let t=document.getElementById("dialog-window")?.__vue_app__?.config?.globalProperties?.$pinia?._s?.get("character");return t&&typeof t.updateAttribute==="function"?t:null}function pe(){let e=window.d20?.characterId,t=/^\/editor\/character\/[^/]+\/([^/]+)/.exec(location.pathname)?.[1],a=typeof e==="string"&&e?e:t;if(!a)return null;for(let n of ee())try{let r=n.Campaign?.characters?.get(decodeURIComponent(a));if(r&&typeof r.attribs?.find==="function")return r}catch{}return null}function fe(e,t){let a=e.closest(".repcontainer")?.dataset.groupname,n=e.closest(".repitem")?.dataset.reprowid;if(!a||!n)return!1;let r=pe();if(!r)return!1;let o=r.attribs;for(let[i,c]of Object.entries(t)){let l=`${a}_${n}_${i}`,d=o.find((p)=>String(p.get("name")).toLowerCase()===l.toLowerCase());if(d)d.syncedSave({current:c});else if(c!=="")o.create({name:l,current:c}).syncedSave({name:l,current:c})}return!0}function te(e){return[...e.querySelectorAll('input:not([type="hidden"]):not([name="attr_options-flag"])[name^="attr_"], select[name^="attr_"], textarea[name^="attr_"]')]}function ge(e){let t={};for(let a of te(e)){let n=a.name.replace(/^attr_/,"");t[n]=a instanceof HTMLInputElement&&a.type==="checkbox"?a.checked?a.value:"0":a.value}return t}function ve(e){let t=ge(e),a=he();if(a){let o=e.closest(".repcontainer")?.dataset.groupname?.replace(/^repeating_/,""),i=e.closest(".repitem")?.dataset.reprowid;a.updateAttribute(o&&i?{repeating:{[o]:{[i]:t}}}:t);return}if(fe(e,t))return;let n=te(e),r=()=>{let o=n.shift();if(!o)return;o.dispatchEvent(new Event("input",{bubbles:!0})),o.dispatchEvent(new Event("change",{bubbles:!0})),setTimeout(r,520)};r()}function L(e,t,a){let n=e.querySelector(`input:not([type="checkbox"]):not([type="hidden"])[name="${t}"], select[name="${t}"], textarea[name="${t}"]`);if(n)n.value=a}function be(e,t){let a=e.querySelector(`select[name="${t}"]`);if(!a)return;L(e,t,a.options[0]?.value??"")}function ye(e,t,a){let n=e.querySelector(`input[type="checkbox"][name="${t}"]`);if(!n)return;n.checked=a}function qe(e,t){let a=m;if(!a||!V(a))return;let n=e[t],r=n.components,o=e.classes.map((l)=>U(l,t)).sort((l,d)=>l.localeCompare(d,t)).join(", "),i={attr_spellname:n.name,attr_spellcastingtime:n.castingTime,attr_spellrange:n.range,attr_spellcomp_materials:r.m?r.material??"":"",attr_spellduration:n.duration,attr_spelldescription:N(n.description),attr_spellathigherlevels:n.higherLevels?N(n.higherLevels):"",attr_spellclass:o,attr_spellsource:e.source};for(let[l,d]of Object.entries(i))L(a,l,d);for(let l of["attr_spelltarget","attr_innate","attr_spelldamage","attr_spelldamagetype","attr_spelldamage2","attr_spelldamagetype2","attr_spellhealing","attr_spellsavesuccess","attr_spellhldie","attr_spellhlbonus"])L(a,l,"");let c={attr_spellritual:e.ritual,attr_spellcomp_v:r.v,attr_spellcomp_s:r.s,attr_spellcomp_m:r.m,attr_spellconcentration:e.concentration,attr_spelldmgmod:!1};for(let[l,d]of Object.entries(c))ye(a,l,d);L(a,"attr_spellschool",e.school),L(a,"attr_spelloutput","SPELLCARD");for(let l of["attr_spell_ability","attr_spellattack","attr_spell_damage_progression","attr_spellsave","attr_spellhldietype","attr_includedesc"])be(a,l);ve(a)}function D(e,t,a){let n=a;while(n<e.length){if(e[n]==="\\"){n+=2;continue}if(e[n]==="["){let r=M(e,n);if(r){n=r.end;continue}}if(e.startsWith(t,n))return n;n++}return-1}function W(e,t,a){let n=document.createElement(t);z(n,a),e.appendChild(n)}function z(e,t){let a="",n=()=>{if(!a)return;e.appendChild(document.createTextNode(a)),a=""},r=0;while(r<t.length){let o=t[r];if(o==="\\"&&r+1<t.length&&"\\`*_[]{}()#+-.!|>".includes(t[r+1])){a+=t[r+1],r+=2;continue}if(o==="["){let i=M(t,r);if(i){if(n(),/^(https?:|mailto:)/i.test(i.url)){let c=document.createElement("a");c.className="sb-md-link",c.href=i.url,c.target="_blank",c.rel="noopener noreferrer",z(c,i.label),e.appendChild(c)}else z(e,i.label);r=i.end;continue}}if(t.startsWith("**_",r)){let i=D(t,"_**",r+3);if(i!==-1){n();let c=document.createElement("strong");W(c,"em",t.slice(r+3,i)),e.appendChild(c),r=i+3;continue}}if(t.startsWith("**",r)){let i=D(t,"**",r+2);if(i!==-1){n(),W(e,"strong",t.slice(r+2,i)),r=i+2;continue}}if(o==="*"||o==="_"){let i=D(t,o,r+1);if(i!==-1){n(),W(e,"em",t.slice(r+1,i)),r=i+1;continue}}a+=o,r++}n()}function we(e){let t=e.trim().split("|");if(t[0]==="")t.shift();if(t[t.length-1]==="")t.pop();return t.map((a)=>a.trim())}function I(e){return e.length>0&&e.every((t)=>/^:?-{1,}:?$/.test(t))}function ze(e){let t=u("div","sb-table-wrap"),a=u("table","sb-md-table"),n=e.map(we),r=null;if(n.length>=2&&I(n[1]))r=n[0],n.splice(0,2);else if(n.length>=1&&I(n[0]))n.shift();if(r){let i=u("thead"),c=u("tr");for(let l of r){let d=u("th");z(d,l),c.append(d)}i.append(c),a.append(i)}let o=u("tbody");for(let i of n){if(I(i))continue;let c=u("tr");for(let l of i){let d=u("td");z(d,l),c.append(d)}o.append(c)}return a.append(o),t.append(a),t}function Q(e){let t=document.createDocumentFragment(),a=e.replace(/\r\n?/g,`
 `).split(`
-`),n=0;while(n<a.length){let s=a[n];if(s.trim()===""){n++;continue}if(s.trimStart().startsWith("|")){let c=[];while(n<a.length&&a[n].trimStart().startsWith("|"))c.push(a[n]),n++;t.append(be(c));continue}let o=[];while(n<a.length&&a[n].trim()!==""&&!a[n].trimStart().startsWith("|"))o.push(a[n]),n++;let i=u("p");o.forEach((c,l)=>{let d=c.endsWith("  ")&&l<o.length-1;if(z(i,c.trim()),l<o.length-1)i.append(d?u("br"):document.createTextNode(" "))}),t.append(i)}return t}function ye(e){return e.closest(".wrapper")?.querySelector("input.options-flag")??null}function V(e){return!!ye(e)?.checked&&e.getClientRects().length>0}function qe(e){let t=e.querySelector('input[name="attr_spelllevel"]');if(!t)return null;let a=t.value.trim().toLowerCase();if(a==="cantrip")return 0;let n=Number(a);return Number.isInteger(n)&&n>=0&&n<=9?n:null}function ee(){if(document.getElementById(G))return;let e=document.createElement("style");e.id=G,e.textContent=`
-    #${r} {
+`),n=0;while(n<a.length){let r=a[n];if(r.trim()===""){n++;continue}if(r.trimStart().startsWith("|")){let c=[];while(n<a.length&&a[n].trimStart().startsWith("|"))c.push(a[n]),n++;t.append(ze(c));continue}let o=[];while(n<a.length&&a[n].trim()!==""&&!a[n].trimStart().startsWith("|"))o.push(a[n]),n++;let i=u("p");o.forEach((c,l)=>{let d=c.endsWith("  ")&&l<o.length-1;if(z(i,c.trim()),l<o.length-1)i.append(d?u("br"):document.createTextNode(" "))}),t.append(i)}return t}function ke(e){return e.closest(".wrapper")?.querySelector("input.options-flag")??null}function V(e){return!!ke(e)?.checked&&e.getClientRects().length>0}function Le(e){let t=e.querySelector('input[name="attr_spelllevel"]');if(!t)return null;let a=t.value.trim().toLowerCase();if(a==="cantrip")return 0;let n=Number(a);return Number.isInteger(n)&&n>=0&&n<=9?n:null}function ae(){if(document.getElementById(G))return;let e=document.createElement("style");e.id=G,e.textContent=`
+    #${s} {
       position: fixed;
       inset: auto;
       margin: 0;
@@ -1994,7 +1995,7 @@ Une créature affectée est consciente du sort et peut ainsi éviter de répondr
       color: #000;
       overflow: hidden;
       font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
-      position-anchor: ${K};
+      position-anchor: ${Z};
       top: anchor(top);
       left: calc(anchor(right) + 8px);
       position-try-fallbacks: --spellbook-right-above, --spellbook-right-below, --spellbook-left,
@@ -2040,11 +2041,11 @@ Une créature affectée est consciente du sort et peut ainsi éviter de répondr
       left: anchor(left);
     }
 
-    #${r}, #${r} * {
+    #${s}, #${s} * {
       box-sizing: border-box;
     }
 
-    #${r} .sb-app {
+    #${s} .sb-app {
       display: flex;
       flex-direction: column;
       width: 100%;
@@ -2054,7 +2055,7 @@ Une créature affectée est consciente du sort et peut ainsi éviter de répondr
       color: #111;
     }
 
-    #${r} .sb-filters {
+    #${s} .sb-filters {
       display: flex;
       align-items: center;
       gap: 6px;
@@ -2064,11 +2065,11 @@ Une créature affectée est consciente du sort et peut ainsi éviter de répondr
       background: #f4f4f4;
     }
 
-    #${r} .sb-filters > * {
+    #${s} .sb-filters > * {
       margin: 0;
     }
 
-    #${r} .sb-select {
+    #${s} .sb-select {
       min-width: 0;
       height: 26px;
       margin: 0;
@@ -2081,15 +2082,15 @@ Une créature affectée est consciente du sort et peut ainsi éviter de répondr
       font-size: 12px;
     }
 
-    #${r} .sb-class-select {
+    #${s} .sb-class-select {
       flex: 1 1 0;
     }
 
-    #${r} .sb-level-select {
+    #${s} .sb-level-select {
       flex: 0 1 138px;
     }
 
-    #${r} .sb-lang-toggle {
+    #${s} .sb-lang-toggle {
       display: flex;
       flex: none;
       align-items: stretch;
@@ -2100,11 +2101,11 @@ Une créature affectée est consciente du sort et peut ainsi éviter de répondr
       background: #fff;
     }
 
-    #${r} [hidden] {
+    #${s} [hidden] {
       display: none !important;
     }
 
-    #${r} .sb-close-btn {
+    #${s} .sb-close-btn {
       display: flex;
       flex: none;
       align-items: center;
@@ -2123,16 +2124,16 @@ Une créature affectée est consciente du sort et peut ainsi éviter de répondr
       cursor: pointer;
     }
 
-    #${r} .sb-close-btn:hover {
+    #${s} .sb-close-btn:hover {
       background: #e7e7e7;
     }
 
-    #${r} .sb-close-btn:focus-visible {
+    #${s} .sb-close-btn:focus-visible {
       outline: 2px solid #1a5fb4;
       outline-offset: -2px;
     }
 
-    #${r} .sb-lang-btn {
+    #${s} .sb-lang-btn {
       display: block;
       height: 24px;
       margin: 0;
@@ -2147,16 +2148,16 @@ Une créature affectée est consciente du sort et peut ainsi éviter de répondr
       cursor: pointer;
     }
 
-    #${r} .sb-lang-btn + .sb-lang-btn {
+    #${s} .sb-lang-btn + .sb-lang-btn {
       border-left: 1px solid #999;
     }
 
-    #${r} .sb-lang-btn[aria-pressed="true"] {
+    #${s} .sb-lang-btn[aria-pressed="true"] {
       background: #222;
       color: #fff;
     }
 
-    #${r} .sb-list {
+    #${s} .sb-list {
       flex: 1 1 auto;
       min-height: 0;
       overflow-y: auto;
@@ -2164,11 +2165,11 @@ Une créature affectée est consciente du sort et peut ainsi éviter de répondr
       background: #fff;
     }
 
-    #${r} .sb-spell {
+    #${s} .sb-spell {
       border-bottom: 1px solid #ececec;
     }
 
-    #${r} .sb-summary {
+    #${s} .sb-summary {
       position: relative;
       display: block;
       padding: 6px 10px;
@@ -2177,12 +2178,12 @@ Une créature affectée est consciente du sort et peut ainsi éviter de répondr
       transition: padding-left 200ms ease;
     }
 
-    #${r} .sb-spell:hover .sb-summary,
-    #${r} .sb-spell:focus-within .sb-summary {
+    #${s} .sb-spell:hover .sb-summary,
+    #${s} .sb-spell:focus-within .sb-summary {
       padding-left: 58px;
     }
 
-    #${r} .sb-fill-btn {
+    #${s} .sb-fill-btn {
       position: absolute;
       top: 0;
       bottom: 0;
@@ -2206,50 +2207,50 @@ Une créature affectée est consciente du sort et peut ainsi éviter de répondr
       transition: transform 200ms ease;
     }
 
-    #${r} .sb-spell:hover .sb-fill-btn,
-    #${r} .sb-spell:focus-within .sb-fill-btn {
+    #${s} .sb-spell:hover .sb-fill-btn,
+    #${s} .sb-spell:focus-within .sb-fill-btn {
       transform: translateX(0);
     }
 
-    #${r} .sb-fill-btn:hover {
+    #${s} .sb-fill-btn:hover {
       background: #e7e7e7;
     }
 
-    #${r} .sb-fill-btn:focus-visible {
+    #${s} .sb-fill-btn:focus-visible {
       outline: 2px solid #1a5fb4;
       outline-offset: -2px;
     }
 
-    #${r} .sb-fill-icon {
+    #${s} .sb-fill-icon {
       font-size: 18px;
       font-weight: 700;
       line-height: 14px;
     }
 
-    #${r} .sb-fill-label {
+    #${s} .sb-fill-label {
       font-size: 9px;
       font-weight: 600;
       line-height: 11px;
       white-space: nowrap;
     }
 
-    #${r} .sb-summary::-webkit-details-marker {
+    #${s} .sb-summary::-webkit-details-marker {
       display: none;
     }
 
-    #${r} .sb-summary::marker {
+    #${s} .sb-summary::marker {
       content: "";
     }
 
-    #${r} .sb-summary:hover {
+    #${s} .sb-summary:hover {
       background: #fafafa;
     }
 
-    #${r} .sb-spell[open] .sb-summary {
+    #${s} .sb-spell[open] .sb-summary {
       background: #f7f7f7;
     }
 
-    #${r} .sb-body {
+    #${s} .sb-body {
       padding: 6px 10px 10px;
       border-top: 1px solid #ececec;
       color: #222;
@@ -2259,77 +2260,77 @@ Une créature affectée est consciente du sort et peut ainsi éviter de répondr
       -webkit-user-select: text;
     }
 
-    #${r} .sb-facts {
+    #${s} .sb-facts {
       display: grid;
       grid-template-columns: max-content minmax(0, 1fr);
       gap: 2px 8px;
       margin-bottom: 8px;
     }
 
-    #${r} .sb-fact-label {
+    #${s} .sb-fact-label {
       color: #666;
       font-size: 11px;
       font-weight: 600;
       white-space: nowrap;
     }
 
-    #${r} .sb-fact-value {
+    #${s} .sb-fact-value {
       min-width: 0;
       overflow-wrap: anywhere;
     }
 
-    #${r} .sb-md p {
+    #${s} .sb-md p {
       margin: 0 0 6px;
     }
 
-    #${r} .sb-md p:last-child {
+    #${s} .sb-md p:last-child {
       margin-bottom: 0;
     }
 
-    #${r} .sb-higher-title {
+    #${s} .sb-higher-title {
       margin: 8px 0 3px;
       color: #333;
       font-weight: 600;
     }
 
-    #${r} .sb-table-wrap {
+    #${s} .sb-table-wrap {
       max-width: 100%;
       margin: 4px 0 6px;
       overflow-x: auto;
     }
 
-    #${r} .sb-md-table {
+    #${s} .sb-md-table {
       border-collapse: collapse;
       font-size: 11px;
       line-height: 1.3;
     }
 
-    #${r} .sb-md-table th,
-    #${r} .sb-md-table td {
+    #${s} .sb-md-table th,
+    #${s} .sb-md-table td {
       padding: 2px 4px;
       border: 1px solid #ccc;
       text-align: left;
       vertical-align: top;
     }
 
-    #${r} .sb-md-table th {
+    #${s} .sb-md-table th {
       background: #f2f2f2;
       font-weight: 600;
     }
 
-    #${r} .sb-md-link {
+    #${s} .sb-md-link {
       color: #1a5fb4;
       text-decoration: underline;
     }
 
-    #${r} .sb-line1 {
+    #${s} .sb-line1 {
       display: flex;
       align-items: center;
       gap: 6px;
       min-width: 0;
     }
 
-    #${r} .sb-name {
+    #${s} .sb-name {
       flex: 1 1 auto;
       min-width: 0;
       overflow: hidden;
@@ -2340,7 +2341,7 @@ Une créature affectée est consciente du sort et peut ainsi éviter de répondr
       line-height: 18px;
     }
 
-    #${r} .sb-line2 {
+    #${s} .sb-line2 {
       display: block;
       min-width: 0;
       margin-top: 2px;
@@ -2352,7 +2353,7 @@ Une créature affectée est consciente du sort et peut ainsi éviter de répondr
       line-height: 18px;
     }
 
-    #${r} .sb-pill {
+    #${s} .sb-pill {
       display: inline-block;
       flex: none;
       padding: 0 5px;
@@ -2366,7 +2367,7 @@ Une créature affectée est consciente du sort et peut ainsi éviter de répondr
       white-space: nowrap;
     }
 
-    #${r} .sb-level-pill {
+    #${s} .sb-level-pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -2383,26 +2384,26 @@ Une créature affectée est consciente du sort et peut ainsi éviter de répondr
       text-align: center;
     }
 
-    #${r} .sb-line2 .sb-pill {
+    #${s} .sb-line2 .sb-pill {
       margin-right: 3px;
     }
 
-    #${r} .sb-school-pill {
+    #${s} .sb-school-pill {
       background: #e8eef5;
       border-color: #b9c6d4;
     }
 
-    #${r} .sb-cr-pill {
+    #${s} .sb-cr-pill {
       background: #f5efe2;
       border-color: #d4c6a6;
     }
 
-    #${r} .sb-meta-text {
+    #${s} .sb-meta-text {
       vertical-align: middle;
       white-space: nowrap;
     }
 
-    #${r} .sb-empty {
+    #${s} .sb-empty {
       padding: 18px 12px;
       color: #666;
       text-align: center;
@@ -2449,4 +2450,138 @@ Une créature affectée est consciente du sort et peut ainsi éviter de répondr
       /* Center the icon 1px above the text, like .options-done's pictos icon. */
       margin-bottom: 2px;
     }
-  `,document.documentElement.append(e)}function Q(e,t,a){let n=document.createDocumentFragment();for(let s of t){let o=document.createElement("option");o.value=s.value,o.textContent=s.label,n.append(o)}e.replaceChildren(n),e.value=a}function we(e,t){let a=y[t],n=e[t],s=u("details","sb-spell"),o=u("summary","sb-summary"),i=u("span","sb-line1"),c=e.level===0?a.cantrip:a.level.replace("{n}",String(e.level));i.append(v(String(e.level),c,"sb-level-pill"),C(u("span","sb-name",n.name),n.name));let l=u("span","sb-line2"),d=ce(e.school,t);if(l.append(v(d,`${a.schoolLabel}: ${d}`,"sb-school-pill")),n.components.v)l.append(v("V",a.verbal));if(n.components.s)l.append(v("S",a.somatic));if(n.components.m)l.append(v("M",a.material));if(e.concentration)l.append(v("C",a.concentration,"sb-cr-pill"));if(e.ritual)l.append(v("R",a.ritual,"sb-cr-pill"));l.append(C(u("span","sb-meta-text",n.castingTime),`${a.castingTimeLabel}: ${n.castingTime}`),document.createTextNode(" · "),C(u("span","sb-meta-text",n.range),`${a.rangeLabel}: ${n.range}`));let f=a.fillTitle.replace("{name}",n.name),p=u("button","sb-fill-btn");p.type="button",p.title=f,p.setAttribute("aria-label",f),p.append(u("span","sb-fill-icon","‹"),u("span","sb-fill-label",a.fill)),p.addEventListener("click",(j)=>{j.preventDefault(),j.stopPropagation(),ge(e,t)}),o.append(p,i,l),s.append(o);let F={spell:e,lang:t,element:s,detailsRendered:!1},O=(j)=>{if(j)E.add(e.id),te(F);else E.delete(e.id)};return o.addEventListener("click",()=>O(!s.open)),s.addEventListener("toggle",()=>O(s.open)),F}function te(e){if(e.detailsRendered)return;e.detailsRendered=!0;let{spell:t,lang:a,element:n}=e,s=y[a],o=t[a],i=u("div","sb-body"),c=u("div","sb-facts"),l=(f,p)=>{c.append(u("span","sb-fact-label",f),u("span","sb-fact-value",p))};if(l(s.castingTimeLabel,o.castingTime),l(s.rangeLabel,o.range),l(s.durationLabel,o.duration),o.components.material)l(s.materialLabel,o.components.material);l(s.classesLabel,t.classes.map((f)=>U(f,a)).sort((f,p)=>f.localeCompare(p,a)).join(", ")),l(s.sourceLabel,t.source),i.append(c);let d=u("div","sb-md");if(d.append(N(o.description)),i.append(d),o.higherLevels){let f=u("div","sb-higher");f.append(u("div","sb-higher-title",s.higherLevels));let p=u("div","sb-md");p.append(N(o.higherLevels)),f.append(p),i.append(f)}n.append(i)}function ae(e){for(let t of q[e]?.summaries??[]){let a=E.has(t.spell.id);if(t.element.open!==a)t.element.open=a;if(a)te(t)}}function ze(e){if(q[e])return;let t=u("div","sb-lang-list"),a=[],n=document.createDocumentFragment();for(let o of ie[e]){let i=we(o,e);a.push(i),n.append(i.element)}let s=u("div","sb-empty",y[e].noSpells);s.hidden=!0,n.append(s),t.append(n),q[e]={root:t,summaries:a,empty:s},h?.list.append(t),ae(e)}function _(){if(!h)return;let e=H();ze(e),ae(e);for(let n of["en","fr"]){let s=q[n];if(s)s.root.hidden=n!==e}let t=0;for(let n of q[e]?.summaries??[]){let s=n.spell,o=(!S||s.classes.includes(S))&&(w===null||s.level===w);if(n.element.hidden=!o,o)t++}let a=q[e]?.empty;if(a)a.hidden=t>0;h.list.scrollTop=0}function Y(){if(!h)return;let e=H(),t=y[e],a=[{value:"",label:t.allClasses},...oe.map((s)=>({value:s,label:U(s,e)}))],n=[{value:"",label:t.allLevels},{value:"0",label:t.cantrip},...Array.from({length:9},(s,o)=>({value:String(o+1),label:String(o+1)}))];Q(h.classSelect,a,S),Q(h.levelSelect,n,w===null?"":String(w)),h.classSelect.setAttribute("aria-label",t.classLabel),h.classSelect.title=t.classLabel,h.levelSelect.setAttribute("aria-label",t.levelLabel),h.levelSelect.title=t.levelLabel,h.enButton.setAttribute("aria-pressed",String(e==="en")),h.enButton.title="English",h.frButton.setAttribute("aria-pressed",String(e==="fr")),h.frButton.title="Français",h.closeButton.title=t.close,h.closeButton.setAttribute("aria-label",t.close);for(let s of document.querySelectorAll("button.sb-spellbook-btn"))ne(s);_()}function ke(){if(g?.isConnected)return g;g=document.createElement("div"),g.id=r,g.setAttribute("popover","manual");let e=u("div","sb-app"),t=u("div","sb-filters"),a=u("select","sb-select sb-class-select"),n=u("select","sb-select sb-level-select"),s=u("div","sb-lang-toggle"),o=u("button","sb-lang-btn","EN"),i=u("button","sb-lang-btn","FR"),c=u("button","sb-close-btn","×");o.type="button",i.type="button",c.type="button",s.append(o,i),t.append(a,n,s,c);let l=u("div","sb-list");return e.append(t,l),g.append(e),document.body.append(g),h={classSelect:a,levelSelect:n,enButton:o,frButton:i,closeButton:c,list:l},a.addEventListener("change",()=>{S=a.value,_()}),n.addEventListener("change",()=>{w=n.value===""?null:Number(n.value),_()}),o.addEventListener("click",()=>{A="en",Y()}),i.addEventListener("click",()=>{A="fr",Y()}),c.addEventListener("click",()=>{b()}),g}var Le='<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M16 13h2"/><path d="M16 9h2"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/><path d="M6 13h2"/><path d="M6 9h2"/></svg>';function ne(e){let t=y[H()],a=e.querySelector(".sb-spellbook-label");if(a)a.textContent=t.spellbook;e.title=t.spellbookTitle,e.setAttribute("aria-label",t.spellbookTitle)}function R(e,t){if(!e)return;e.querySelector(":scope > button.sb-spellbook-btn")?.setAttribute("aria-expanded",String(t))}function Te(e){if(e.querySelector(":scope > button.sb-spellbook-btn"))return;let t=u("button","sb-spellbook-btn");t.type="button",t.setAttribute("aria-expanded","false"),t.innerHTML=Le,t.append(u("span","sb-spellbook-label")),ne(t);let a=e.querySelector(":scope > .options-done");if(a)a.after(t);else e.append(t)}function se(e=document){let t=[];if(e instanceof HTMLElement&&e.matches(T))t.push(e);e.querySelectorAll(T).forEach((a)=>t.push(a));for(let a of t)Te(a)}function je(){if(x)return;x=!0,queueMicrotask(()=>{if(x=!1,se(),m&&!m.isConnected)b()})}function Se(){ee(),se(),new MutationObserver((t)=>{let a=!1,n=!1;for(let s of t){if(m&&!m.isConnected)n=!0;if(!a){let o=s.target instanceof Element?s.target.closest(T):null;if(o&&!o.querySelector(":scope > button.sb-spellbook-btn"))a=!0;else for(let i of s.addedNodes){if(!(i instanceof Element))continue;if(i.matches(T)||i.querySelector(T)){a=!0;break}}}if(a&&n)break}if(n)b();if(a)je()}).observe(document.documentElement,{childList:!0,subtree:!0})}function xe(e){if(!V(e)){if(m===e)b();return}ee();let t=g?.matches(":popover-open")??!1,a=m!==e;if(a){if(m)m.style.removeProperty("anchor-name"),R(m,!1);if(m=e,e.style.setProperty("anchor-name",K),R(e,!0),!k)k=new ResizeObserver(()=>{if(m&&!V(m))b()});k.disconnect(),k.observe(e)}if(!t||a)w=qe(e);let n=ke();if(!t||a)Y();if(!t)n.showPopover()}function b(){if(k?.disconnect(),m)m.style.removeProperty("anchor-name"),R(m,!1),m=null;if(g?.matches(":popover-open"))g.hidePopover()}document.addEventListener("click",(e)=>{let t=e.target;if(!(t instanceof Element))return;let a=t.closest("button.sb-spellbook-btn");if(!a)return;let n=a.closest("div.options");if(!n)return;if(e.preventDefault(),e.stopPropagation(),m===n&&g?.matches(":popover-open"))b();else xe(n)},!0);document.addEventListener("change",(e)=>{let t=e.target;if(!(t instanceof HTMLInputElement)||t.name!=="attr_options-flag")return;let a=t.closest(".wrapper")?.querySelector("div.options")??null;if(!a)return;if(!t.checked&&m===a)b()});Se();
+
+    body.sheet-darkmode #${s} {
+      border-color: #666;
+      background: #1f1f1f;
+      color: #e6e6e6;
+      color-scheme: dark;
+    }
+
+    body.sheet-darkmode #${s} .sb-app,
+    body.sheet-darkmode #${s} .sb-list {
+      background: #1f1f1f;
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode #${s} .sb-filters {
+      border-bottom-color: #3f3547;
+      background: #2b2130;
+    }
+
+    body.sheet-darkmode #${s} .sb-select,
+    body.sheet-darkmode #${s} .sb-lang-toggle,
+    body.sheet-darkmode #${s} .sb-close-btn {
+      border-color: #666;
+      background: #353535;
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode #${s} .sb-select option {
+      background: #353535;
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode #${s} .sb-close-btn:hover {
+      background: #8d56a7;
+    }
+
+    body.sheet-darkmode #${s} .sb-close-btn:focus-visible,
+    body.sheet-darkmode #${s} .sb-fill-btn:focus-visible {
+      outline-color: #a980bd;
+    }
+
+    body.sheet-darkmode #${s} .sb-lang-btn {
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode #${s} .sb-lang-btn + .sb-lang-btn {
+      border-left-color: #666;
+    }
+
+    body.sheet-darkmode #${s} .sb-lang-btn[aria-pressed="true"] {
+      background: #702c91;
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode #${s} .sb-spell {
+      border-bottom-color: #353535;
+    }
+
+    body.sheet-darkmode #${s} .sb-summary:hover {
+      background: #29212e;
+    }
+
+    body.sheet-darkmode #${s} .sb-spell[open] .sb-summary {
+      background: #2b2130;
+    }
+
+    body.sheet-darkmode #${s} .sb-fill-btn {
+      border-right-color: #3f3547;
+      background: #2b2130;
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode #${s} .sb-fill-btn:hover {
+      background: #8d56a7;
+    }
+
+    body.sheet-darkmode #${s} .sb-body {
+      border-top-color: #353535;
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode #${s} .sb-fact-label,
+    body.sheet-darkmode #${s} .sb-line2,
+    body.sheet-darkmode #${s} .sb-empty {
+      color: #b3b3b3;
+    }
+
+    body.sheet-darkmode #${s} .sb-higher-title {
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode #${s} .sb-md-table th,
+    body.sheet-darkmode #${s} .sb-md-table td {
+      border-color: #555;
+    }
+
+    body.sheet-darkmode #${s} .sb-md-table th {
+      background: #353535;
+    }
+
+    body.sheet-darkmode #${s} .sb-md-link {
+      color: #c6abd3;
+    }
+
+    body.sheet-darkmode #${s} .sb-pill {
+      border-color: #666;
+      background: #353535;
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode #${s} .sb-level-pill {
+      border-color: #702c91;
+      background: #702c91;
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode #${s} .sb-school-pill {
+      border-color: #702c91;
+      background: #2b2130;
+    }
+
+    body.sheet-darkmode #${s} .sb-cr-pill {
+      border-color: #665a44;
+      background: #3a3026;
+    }
+
+    body.sheet-darkmode button.sb-spellbook-btn {
+      background: #702c91;
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode button.sb-spellbook-btn:focus-visible {
+      outline-color: #a980bd;
+    }
+  `,document.documentElement.append(e)}function K(e,t,a){let n=document.createDocumentFragment();for(let r of t){let o=document.createElement("option");o.value=r.value,o.textContent=r.label,n.append(o)}e.replaceChildren(n),e.value=a}function Te(e,t){let a=y[t],n=e[t],r=u("details","sb-spell"),o=u("summary","sb-summary"),i=u("span","sb-line1"),c=e.level===0?a.cantrip:a.level.replace("{n}",String(e.level));i.append(v(String(e.level),c,"sb-level-pill"),C(u("span","sb-name",n.name),n.name));let l=u("span","sb-line2"),d=me(e.school,t);if(l.append(v(d,`${a.schoolLabel}: ${d}`,"sb-school-pill")),n.components.v)l.append(v("V",a.verbal));if(n.components.s)l.append(v("S",a.somatic));if(n.components.m)l.append(v("M",a.material));if(e.concentration)l.append(v("C",a.concentration,"sb-cr-pill"));if(e.ritual)l.append(v("R",a.ritual,"sb-cr-pill"));l.append(C(u("span","sb-meta-text",n.castingTime),`${a.castingTimeLabel}: ${n.castingTime}`),document.createTextNode(" · "),C(u("span","sb-meta-text",n.range),`${a.rangeLabel}: ${n.range}`));let p=a.fillTitle.replace("{name}",n.name),f=u("button","sb-fill-btn");f.type="button",f.title=p,f.setAttribute("aria-label",p),f.append(u("span","sb-fill-icon","‹"),u("span","sb-fill-label",a.fill)),f.addEventListener("click",(j)=>{j.preventDefault(),j.stopPropagation(),qe(e,t)}),o.append(f,i,l),r.append(o);let F={spell:e,lang:t,element:r,detailsRendered:!1},O=(j)=>{if(j)E.add(e.id),ne(F);else E.delete(e.id)};return o.addEventListener("click",()=>O(!r.open)),r.addEventListener("toggle",()=>O(r.open)),F}function ne(e){if(e.detailsRendered)return;e.detailsRendered=!0;let{spell:t,lang:a,element:n}=e,r=y[a],o=t[a],i=u("div","sb-body"),c=u("div","sb-facts"),l=(p,f)=>{c.append(u("span","sb-fact-label",p),u("span","sb-fact-value",f))};if(l(r.castingTimeLabel,o.castingTime),l(r.rangeLabel,o.range),l(r.durationLabel,o.duration),o.components.material)l(r.materialLabel,o.components.material);l(r.classesLabel,t.classes.map((p)=>U(p,a)).sort((p,f)=>p.localeCompare(f,a)).join(", ")),l(r.sourceLabel,t.source),i.append(c);let d=u("div","sb-md");if(d.append(Q(o.description)),i.append(d),o.higherLevels){let p=u("div","sb-higher");p.append(u("div","sb-higher-title",r.higherLevels));let f=u("div","sb-md");f.append(Q(o.higherLevels)),p.append(f),i.append(p)}n.append(i)}function se(e){for(let t of q[e]?.summaries??[]){let a=E.has(t.spell.id);if(t.element.open!==a)t.element.open=a;if(a)ne(t)}}function je(e){if(q[e])return;let t=u("div","sb-lang-list"),a=[],n=document.createDocumentFragment();for(let o of le[e]){let i=Te(o,e);a.push(i),n.append(i.element)}let r=u("div","sb-empty",y[e].noSpells);r.hidden=!0,n.append(r),t.append(n),q[e]={root:t,summaries:a,empty:r},h?.list.append(t),se(e)}function _(){if(!h)return;let e=H();je(e),se(e);for(let n of["en","fr"]){let r=q[n];if(r)r.root.hidden=n!==e}let t=0;for(let n of q[e]?.summaries??[]){let r=n.spell,o=(!S||r.classes.includes(S))&&(w===null||r.level===w);if(n.element.hidden=!o,o)t++}let a=q[e]?.empty;if(a)a.hidden=t>0;h.list.scrollTop=0}function Y(){if(!h)return;let e=H(),t=y[e],a=[{value:"",label:t.allClasses},...ue.map((r)=>({value:r,label:U(r,e)}))],n=[{value:"",label:t.allLevels},{value:"0",label:t.cantrip},...Array.from({length:9},(r,o)=>({value:String(o+1),label:String(o+1)}))];K(h.classSelect,a,S),K(h.levelSelect,n,w===null?"":String(w)),h.classSelect.setAttribute("aria-label",t.classLabel),h.classSelect.title=t.classLabel,h.levelSelect.setAttribute("aria-label",t.levelLabel),h.levelSelect.title=t.levelLabel,h.enButton.setAttribute("aria-pressed",String(e==="en")),h.enButton.title="English",h.frButton.setAttribute("aria-pressed",String(e==="fr")),h.frButton.title="Français",h.closeButton.title=t.close,h.closeButton.setAttribute("aria-label",t.close);for(let r of document.querySelectorAll("button.sb-spellbook-btn"))re(r);_()}function Se(){if(g?.isConnected)return g;g=document.createElement("div"),g.id=s,g.setAttribute("popover","manual");let e=u("div","sb-app"),t=u("div","sb-filters"),a=u("select","sb-select sb-class-select"),n=u("select","sb-select sb-level-select"),r=u("div","sb-lang-toggle"),o=u("button","sb-lang-btn","EN"),i=u("button","sb-lang-btn","FR"),c=u("button","sb-close-btn","×");o.type="button",i.type="button",c.type="button",r.append(o,i),t.append(a,n,r,c);let l=u("div","sb-list");return e.append(t,l),g.append(e),document.body.append(g),h={classSelect:a,levelSelect:n,enButton:o,frButton:i,closeButton:c,list:l},a.addEventListener("change",()=>{S=a.value,_()}),n.addEventListener("change",()=>{w=n.value===""?null:Number(n.value),_()}),o.addEventListener("click",()=>{A="en",Y()}),i.addEventListener("click",()=>{A="fr",Y()}),c.addEventListener("click",()=>{b()}),g}var xe='<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M16 13h2"/><path d="M16 9h2"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/><path d="M6 13h2"/><path d="M6 9h2"/></svg>';function re(e){let t=y[H()],a=e.querySelector(".sb-spellbook-label");if(a)a.textContent=t.spellbook;e.title=t.spellbookTitle,e.setAttribute("aria-label",t.spellbookTitle)}function R(e,t){if(!e)return;e.querySelector(":scope > button.sb-spellbook-btn")?.setAttribute("aria-expanded",String(t))}function Ce(e){if(e.querySelector(":scope > button.sb-spellbook-btn"))return;let t=u("button","sb-spellbook-btn");t.type="button",t.setAttribute("aria-expanded","false"),t.innerHTML=xe,t.append(u("span","sb-spellbook-label")),re(t);let a=e.querySelector(":scope > .options-done");if(a)a.after(t);else e.append(t)}function oe(e=document){let t=[];if(e instanceof HTMLElement&&e.matches(T))t.push(e);e.querySelectorAll(T).forEach((a)=>t.push(a));for(let a of t)Ce(a)}function De(){if(x)return;x=!0,queueMicrotask(()=>{if(x=!1,oe(),m&&!m.isConnected)b()})}function We(){ae(),oe(),new MutationObserver((t)=>{let a=!1,n=!1;for(let r of t){if(m&&!m.isConnected)n=!0;if(!a){let o=r.target instanceof Element?r.target.closest(T):null;if(o&&!o.querySelector(":scope > button.sb-spellbook-btn"))a=!0;else for(let i of r.addedNodes){if(!(i instanceof Element))continue;if(i.matches(T)||i.querySelector(T)){a=!0;break}}}if(a&&n)break}if(n)b();if(a)De()}).observe(document.documentElement,{childList:!0,subtree:!0})}function Ie(e){if(!V(e)){if(m===e)b();return}ae();let t=g?.matches(":popover-open")??!1,a=m!==e;if(a){if(m)m.style.removeProperty("anchor-name"),R(m,!1);if(m=e,e.style.setProperty("anchor-name",Z),R(e,!0),!k)k=new ResizeObserver(()=>{if(m&&!V(m))b()});k.disconnect(),k.observe(e)}if(!t||a)w=Le(e);let n=Se();if(!t||a)Y();if(!t)n.showPopover()}function b(){if(k?.disconnect(),m)m.style.removeProperty("anchor-name"),R(m,!1),m=null;if(g?.matches(":popover-open"))g.hidePopover()}document.addEventListener("click",(e)=>{let t=e.target;if(!(t instanceof Element))return;let a=t.closest("button.sb-spellbook-btn");if(!a)return;let n=a.closest("div.options");if(!n)return;if(e.preventDefault(),e.stopPropagation(),m===n&&g?.matches(":popover-open"))b();else Ie(n)},!0);document.addEventListener("change",(e)=>{let t=e.target;if(!(t instanceof HTMLInputElement)||t.name!=="attr_options-flag")return;let a=t.closest(".wrapper")?.querySelector("div.options")??null;if(!a)return;if(!t.checked&&m===a)b()});We();

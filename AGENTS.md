@@ -49,12 +49,64 @@ Firefox can sometimes disconnect from the bridge. There is no workaround: immedi
    After the row appears, focus or click a field inside its `.options` block to open the Spellbook Popup. The add-button click alone is not reliable for opening it.
 
 7. The sheet DOM is inside the cross-origin iframe `https://storage.googleapis.com/roll20-cdn/production/legacy-sheets/index.html?...`; `browser_query` on the top page only sees the outer shell and the `#character-iframe` element.
-8. Dev bridge: `scripts/dev-bridge.user.js` is a separate dev-only userscript served by `bun run dev` at `http://localhost:12020/dev-bridge.user.js`. Install it once in Violentmonkey (reopen that URL after pulling changes or restarting the dev server). It matches both the outer page and the legacy-sheet iframe; it is never bundled into `roll20-spellbook.user.js`.
-9. Use the bridge to run JS inside the iframe from a tab loaded after install:
-   - type an expression into `#spellbook-bridge-input` with `browser_type({group:"spellbook-dev", selector:"#spellbook-bridge-input", text:"document.querySelectorAll('.spell').length", submit:true})`;
-   - read the result (plus iframe errors/hello messages) via `browser_get_html({group:"spellbook-dev", selector:"#spellbook-bridge-output"})`.
-   - Each eval replaces the previous output instead of appending. Long results are truncated (the bridge keeps the first 16000 chars and appends a truncation notice; `browser_get_html` itself can also truncate), so return only concise values.
-10. Close our own `spellbook-dev` tab/group when done; never close the user's own tabs.
+
+### Dev bridge
+
+`scripts/dev-bridge.user.js` is a separate dev-only userscript served by `bun run dev` at `http://localhost:12020/dev-bridge.user.js`. It is never bundled into `roll20-spellbook.user.js`.
+
+Install it once in Violentmonkey and reopen that URL after pulling changes or restarting the dev server. It matches `app.roll20.net/characters/sheet/*`, `app.roll20.net/editor/*`, and the legacy-sheet iframe. Open the tab after installing so the userscript runs in it.
+
+Run JS through the bridge:
+
+- type an expression into `#spellbook-bridge-input` with `browser_type({group:"spellbook-dev", selector:"#spellbook-bridge-input", text:"document.querySelectorAll('.spell').length", submit:true})`;
+- read the result (plus iframe errors/hello messages) via `browser_get_html({group:"spellbook-dev", selector:"#spellbook-bridge-output"})`;
+- on the character sheet page, expressions run in the legacy-sheet iframe via `postMessage`;
+- in the game editor, expressions run in the character-sheet iframe directly (it is same-origin); prefix with `top:` to evaluate in the outer editor page instead;
+- each eval replaces the previous output instead of appending. Long results are truncated (first 16000 chars plus a notice; `browser_get_html` may truncate further), so return only concise values.
+
+### Game editor
+
+The game editor is `https://app.roll20.net/editor/?viewas=`. Open it in the `spellbook-dev` tab group, wait ~60s, and verify the title is `Test Game 0 | Roll20`.
+
+1. Open the Journal tab and click a character (all from the bridge with `top:`):
+
+   ```js
+   document.querySelector("#journaltab").click();
+   document.querySelector(".journalitem.character .namecontainer").click();
+   ```
+
+2. The character sheet opens in a floating jQuery UI dialog (`#dialog-window` on the outer page). Its content is an iframe named `iframe_<characterId>` with no `src` attribute; it navigates itself to `https://app.roll20.net/editor/character/<characterId>/<journalId>/true?popout=false&`. That iframe is same-origin and its DOM has the same `.wrapper` → `.spell` → `div.options` structure.
+3. Bridge expressions target this iframe by default. In the editor sheet the tabs are already on Spells; to switch explicitly:
+
+   ```js
+   document.querySelector('input[name="attr_tab"][value="spells"]').click();
+   ```
+
+4. The editor sheet always has 10 hidden template `.spell div.options` blocks (one per Spell Level), even with no rows. Target live rows via `.repitem .spell div.options`; each row is a `.repitem[data-reprowid]` inside `.repcontainer[data-groupname="repeating_spell-cantrip"|"repeating_spell-1"…"repeating_spell-9"]`.
+5. Create a test Spell with the level's `.repcontrol_add`:
+
+   ```js
+   document
+     .querySelector("fieldset.repeating_spell-cantrip")
+     .closest(".spell-container")
+     .querySelector(".repcontrol_add")
+     .click();
+   ```
+
+   The new row opens with its options form visible (`input.options-flag` checked). Toggle the form with the row's `.wrapper > .options-flag` checkbox via `.click()`, or close it by clicking `.options-done` (the options hide after a short model sync).
+
+6. Operate the Spellbook from the row's `:scope > button.sb-spellbook-btn`: click it to open `#spellbook-popup` anchored to the form, then click a spell's `.sb-fill-btn` (visible spells are `.sb-lang-list:not([hidden]) .sb-spell:not([hidden])`; filter by `.sb-class-select`/`.sb-level-select`; level defaults to the row's level). Close the popup with `.sb-close-btn`. From the bridge:
+
+   ```js
+   document.querySelector(".repitem .spell div.options > button.sb-spellbook-btn").click();
+   document.querySelector(".sb-lang-list:not([hidden]) .sb-spell:not([hidden]) .sb-fill-btn").click();
+   ```
+
+7. The editor sheet is Roll20's older jQuery/Backbone charsheet (`window.d20`, jQuery), not the Vue legacy sheet viewer: its `#dialog-window` has no `__vue_app__`, so `getCharacterStore()` returns null. Fill commits through the parent editor's character model, `parent.Campaign.characters.get(window.d20.characterId).attribs`, using full repeating attribute names `${groupname}_${reprowid}_<attr>` (`syncedSave` for existing attributes, `create` for missing ones); legacy store and DOM-event fallbacks remain. DOM fields update immediately; the row display and model sync within ~0.5–1 s, and changes persist across closing/reopening the editor tab.
+8. Delete a test Spell by clicking its row's `.repcontrol_del`; its attributes are removed immediately and the row disappears after ~0.5–1 s. Clean up test rows unless testing persistence.
+9. Popping out the character window (the `|` button `.showpopout` in the dialog titlebar) opens a separate window at `https://app.roll20.net/editor/character/<characterId>/<journalId>/true?popout=true&`. Opening that URL directly in a tab stays on Roll20's loading animation: the page expects `window.opener` from the editor window (loading `draggables.js` throws `window.opener is null`). Do not use the popout URL for live testing; test in the editor's floating dialog instead.
+10. Dark mode: the browser's `localStorage.colorTheme` is `dark` here, independent of the account dark-mode setting. It sets `html.dark` on the editor page. The editor character iframe then gets `body.sheet-darkmode` through `messageHandler.js` (`postMessage` `{type: "colorThemeToggle", theme}` from its parent); the popout page expects the same message from its opener. Both editor views are dark, unlike the legacy standalone sheet viewer. The Spellbook button and popup restyle from `body.sheet-darkmode` with Roll20's dark palette and fall back to the light theme when that class is absent.
+11. Close our own `spellbook-dev` tab/group when done; never close the user's own tabs.
 
 ## Agent skills
 

@@ -202,12 +202,35 @@ let decorateScheduled = false;
 
 const sheetLang: Lang = detectSheetLanguage();
 
-function detectSheetLanguage(): Lang {
-  const param = new URLSearchParams(location.search).get("language")?.toLowerCase();
+function languageFromPage(search: string, htmlLang: string): Lang | null {
+  const param = new URLSearchParams(search).get("language")?.toLowerCase();
   if (param?.startsWith("fr")) return "fr";
   if (param?.startsWith("en")) return "en";
-  const htmlLang = document.documentElement.lang.toLowerCase();
-  return htmlLang.startsWith("fr") ? "fr" : "en";
+  const lang = htmlLang.toLowerCase();
+  if (lang.startsWith("fr")) return "fr";
+  if (lang.startsWith("en")) return "en";
+  return null;
+}
+
+function hostWindows(): Window[] {
+  const hosts: Window[] = [];
+  if (window.parent !== window) hosts.push(window.parent);
+  if (window.opener && !hosts.includes(window.opener)) hosts.push(window.opener);
+  return hosts;
+}
+
+function detectSheetLanguage(): Lang {
+  const own = languageFromPage(location.search, document.documentElement.lang);
+  if (own) return own;
+  for (const host of hostWindows()) {
+    try {
+      const hostLanguage = languageFromPage(host.location.search, host.document.documentElement.lang);
+      if (hostLanguage) return hostLanguage;
+    } catch {
+      // Cross-origin host, such as the legacy sheet viewer.
+    }
+  }
+  return "en";
 }
 
 function currentLang(): Lang {
@@ -304,6 +327,60 @@ function getCharacterStore(): CharacterStore | null {
   return store && typeof store.updateAttribute === "function" ? store : null;
 }
 
+type EditorAttribute = {
+  get(name: string): unknown;
+  syncedSave(values: Record<string, string>): Promise<unknown>;
+};
+
+type EditorCharacter = {
+  attribs: {
+    find(predicate: (attribute: EditorAttribute) => boolean): EditorAttribute | undefined;
+    create(values: Record<string, string>): EditorAttribute;
+  };
+};
+
+type EditorWindow = Window & {
+  Campaign?: { characters?: { get(id: string): EditorCharacter | undefined } };
+};
+
+function getEditorCharacter(): EditorCharacter | null {
+  const d20Id = (window as Window & { d20?: { characterId?: unknown } }).d20?.characterId;
+  const pathId = /^\/editor\/character\/[^/]+\/([^/]+)/.exec(location.pathname)?.[1];
+  const characterId = typeof d20Id === "string" && d20Id ? d20Id : pathId;
+  if (!characterId) return null;
+  for (const host of hostWindows()) {
+    try {
+      const character = (host as EditorWindow).Campaign?.characters?.get(decodeURIComponent(characterId));
+      if (character && typeof character.attribs?.find === "function") return character;
+    } catch {
+      // Cross-origin host.
+    }
+  }
+  return null;
+}
+
+function commitThroughEditor(form: HTMLElement, values: Record<string, string>): boolean {
+  const group = form.closest<HTMLElement>(".repcontainer")?.dataset.groupname;
+  const row = form.closest<HTMLElement>(".repitem")?.dataset.reprowid;
+  if (!group || !row) return false;
+  const character = getEditorCharacter();
+  if (!character) return false;
+  const attribs = character.attribs;
+  for (const [name, value] of Object.entries(values)) {
+    const fullName = `${group}_${row}_${name}`;
+    const existing = attribs.find(
+      (attribute) => String(attribute.get("name")).toLowerCase() === fullName.toLowerCase(),
+    );
+    if (existing) {
+      void existing.syncedSave({ current: value });
+    } else if (value !== "") {
+      const attribute = attribs.create({ name: fullName, current: value });
+      void attribute.syncedSave({ name: fullName, current: value });
+    }
+  }
+  return true;
+}
+
 function attributeFields(form: HTMLElement): FormField[] {
   return [
     ...form.querySelectorAll<FormField>(
@@ -335,6 +412,7 @@ function commitFormAttributes(form: HTMLElement): void {
     store.updateAttribute(group && row ? { repeating: { [group]: { [row]: values } } } : values);
     return;
   }
+  if (commitThroughEditor(form, values)) return;
   const fields = attributeFields(form);
   const commitNext = () => {
     const field = fields.shift();
@@ -1102,6 +1180,140 @@ function ensureStyle(): void {
       height: 14px;
       /* Center the icon 1px above the text, like .options-done's pictos icon. */
       margin-bottom: 2px;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} {
+      border-color: #666;
+      background: #1f1f1f;
+      color: #e6e6e6;
+      color-scheme: dark;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-app,
+    body.sheet-darkmode #${POPUP_ID} .sb-list {
+      background: #1f1f1f;
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-filters {
+      border-bottom-color: #3f3547;
+      background: #2b2130;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-select,
+    body.sheet-darkmode #${POPUP_ID} .sb-lang-toggle,
+    body.sheet-darkmode #${POPUP_ID} .sb-close-btn {
+      border-color: #666;
+      background: #353535;
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-select option {
+      background: #353535;
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-close-btn:hover {
+      background: #8d56a7;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-close-btn:focus-visible,
+    body.sheet-darkmode #${POPUP_ID} .sb-fill-btn:focus-visible {
+      outline-color: #a980bd;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-lang-btn {
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-lang-btn + .sb-lang-btn {
+      border-left-color: #666;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-lang-btn[aria-pressed="true"] {
+      background: #702c91;
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-spell {
+      border-bottom-color: #353535;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-summary:hover {
+      background: #29212e;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-spell[open] .sb-summary {
+      background: #2b2130;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-fill-btn {
+      border-right-color: #3f3547;
+      background: #2b2130;
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-fill-btn:hover {
+      background: #8d56a7;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-body {
+      border-top-color: #353535;
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-fact-label,
+    body.sheet-darkmode #${POPUP_ID} .sb-line2,
+    body.sheet-darkmode #${POPUP_ID} .sb-empty {
+      color: #b3b3b3;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-higher-title {
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-md-table th,
+    body.sheet-darkmode #${POPUP_ID} .sb-md-table td {
+      border-color: #555;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-md-table th {
+      background: #353535;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-md-link {
+      color: #c6abd3;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-pill {
+      border-color: #666;
+      background: #353535;
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-level-pill {
+      border-color: #702c91;
+      background: #702c91;
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-school-pill {
+      border-color: #702c91;
+      background: #2b2130;
+    }
+
+    body.sheet-darkmode #${POPUP_ID} .sb-cr-pill {
+      border-color: #665a44;
+      background: #3a3026;
+    }
+
+    body.sheet-darkmode button.sb-spellbook-btn {
+      background: #702c91;
+      color: #e6e6e6;
+    }
+
+    body.sheet-darkmode button.sb-spellbook-btn:focus-visible {
+      outline-color: #a980bd;
     }
   `;
   document.documentElement.append(style);

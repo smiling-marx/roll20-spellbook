@@ -24,6 +24,14 @@ _Avoid_: compendium, spell database, spell list
 The Spellbook shown next to a Spell Form, used to pre-fill that form with a chosen spell.
 _Avoid_: compendium popup, spellbook panel, picker, overlay
 
+**Game Editor**:
+Roll20's in-game interface at `/editor/`, where a Character Window hosts a Character Sheet in a floating dialog.
+_Avoid_: VTT, game page, tabletop
+
+**Character Window**:
+The floating window in the Game Editor that displays one Character Sheet. It can be popped out into its own browser window.
+_Avoid_: character editor, sheet popup, character dialog
+
 **Spell Summary**:
 The row in a Spellbook Popup that summarizes one Spell.
 _Avoid_: spell row, spellbook row
