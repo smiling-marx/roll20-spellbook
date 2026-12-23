@@ -4,7 +4,7 @@
 // @match       https://storage.googleapis.com/roll20-cdn/production/legacy-sheets/*
 // @match       https://app.roll20.net/editor/*
 // @grant       none
-// @version     0.2.0
+// @version     0.3.0
 // @author      smiling-marx
 // @updateURL   https://raw.githubusercontent.com/smiling-marx/roll20-spellbook/main/roll20-spellbook.user.js
 // @downloadURL https://raw.githubusercontent.com/smiling-marx/roll20-spellbook/main/roll20-spellbook.user.js
