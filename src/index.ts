@@ -192,6 +192,7 @@ const SORTED: Record<Lang, Spell[]> = {
 let popup: HTMLDivElement | null = null;
 let popupUi: PopupUi | null = null;
 let activeForm: HTMLElement | null = null;
+let activeFormResizeObserver: ResizeObserver | null = null;
 let classFilter = "";
 let levelFilter: number | null = null;
 let langOverride: Lang | null = null;
@@ -612,10 +613,6 @@ function renderMarkdown(source: string): DocumentFragment {
 
 function getOptionsFlag(form: HTMLElement): HTMLInputElement | null {
   return form.closest(".wrapper")?.querySelector<HTMLInputElement>("input.options-flag") ?? null;
-}
-
-function spellFormForFlag(flag: HTMLInputElement): HTMLElement | null {
-  return flag.closest(".wrapper")?.querySelector<HTMLElement>("div.options") ?? null;
 }
 
 function isOpenForm(form: HTMLElement): boolean {
@@ -1438,6 +1435,13 @@ function showPopupFor(form: HTMLElement): void {
     activeForm = form;
     form.style.setProperty("anchor-name", ANCHOR_NAME);
     setActiveButtonExpanded(form, true);
+    if (!activeFormResizeObserver) {
+      activeFormResizeObserver = new ResizeObserver(() => {
+        if (activeForm && !isOpenForm(activeForm)) closePopup();
+      });
+    }
+    activeFormResizeObserver.disconnect();
+    activeFormResizeObserver.observe(form);
   }
   if (!wasOpen || formChanged) levelFilter = levelFromForm(form);
   const popupElement = ensurePopup();
@@ -1446,6 +1450,7 @@ function showPopupFor(form: HTMLElement): void {
 }
 
 function closePopup(): void {
+  activeFormResizeObserver?.disconnect();
   if (activeForm) {
     activeForm.style.removeProperty("anchor-name");
     setActiveButtonExpanded(activeForm, false);
@@ -1473,8 +1478,8 @@ document.addEventListener(
 
 document.addEventListener("change", (event) => {
   const target = event.target;
-  if (!(target instanceof HTMLInputElement) || !target.matches("input.options-flag")) return;
-  const form = spellFormForFlag(target);
+  if (!(target instanceof HTMLInputElement) || target.name !== "attr_options-flag") return;
+  const form = target.closest(".wrapper")?.querySelector<HTMLElement>("div.options") ?? null;
   if (!form) return;
   if (!target.checked && activeForm === form) closePopup();
 });
