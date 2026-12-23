@@ -32,6 +32,7 @@ type Spell = {
 type Strings = {
   allClasses: string;
   allLevels: string;
+  allSources: string;
   cantrip: string;
   level: string;
   classLabel: string;
@@ -61,6 +62,7 @@ type Strings = {
 };
 
 type PopupUi = {
+  sourceSelect: HTMLSelectElement;
   classSelect: HTMLSelectElement;
   levelSelect: HTMLSelectElement;
   enButton: HTMLButtonElement;
@@ -84,11 +86,15 @@ type SpellSummaryList = {
 
 const SPELLS = spellbookData as Spell[];
 const CLASSES = [...new Set(SPELLS.flatMap((spell) => spell.classes))].sort((a, b) => a.localeCompare(b, "en"));
+const SOURCE_COUNTS = new Map<string, number>();
+for (const spell of SPELLS) SOURCE_COUNTS.set(spell.source, (SOURCE_COUNTS.get(spell.source) ?? 0) + 1);
+const SOURCES = [...SOURCE_COUNTS.keys()].sort((a, b) => a.localeCompare(b, "en"));
 
 const STRINGS: Record<Lang, Strings> = {
   en: {
     allClasses: "All classes",
     allLevels: "All levels",
+    allSources: "All sources",
     cantrip: "Cantrip",
     level: "Level {n}",
     classLabel: "Class",
@@ -137,6 +143,7 @@ const STRINGS: Record<Lang, Strings> = {
   fr: {
     allClasses: "Toutes les classes",
     allLevels: "Tous les niveaux",
+    allSources: "Toutes les sources",
     cantrip: "Tour de magie",
     level: "Niveau {n}",
     classLabel: "Classe",
@@ -193,6 +200,7 @@ let popup: HTMLDivElement | null = null;
 let popupUi: PopupUi | null = null;
 let activeForm: HTMLElement | null = null;
 let activeFormResizeObserver: ResizeObserver | null = null;
+let sourceFilter = "";
 let classFilter = "";
 let levelFilter: number | null = null;
 let langOverride: Lang | null = null;
@@ -819,7 +827,7 @@ function ensureStyle(): void {
 
     #${POPUP_ID} .sb-filters {
       display: flex;
-      align-items: center;
+      flex-direction: column;
       gap: 6px;
       flex: none;
       padding: 8px;
@@ -827,7 +835,14 @@ function ensureStyle(): void {
       background: #f4f4f4;
     }
 
-    #${POPUP_ID} .sb-filters > * {
+    #${POPUP_ID} .sb-filter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    #${POPUP_ID} .sb-filter-row > * {
       margin: 0;
     }
 
@@ -844,12 +859,16 @@ function ensureStyle(): void {
       font-size: 12px;
     }
 
-    #${POPUP_ID} .sb-class-select {
+    #${POPUP_ID} .sb-source-select {
       flex: 1 1 0;
     }
 
+    #${POPUP_ID} .sb-class-select {
+      flex: 2 1 0;
+    }
+
     #${POPUP_ID} .sb-level-select {
-      flex: 0 1 138px;
+      flex: 1 1 0;
     }
 
     #${POPUP_ID} .sb-lang-toggle {
@@ -1514,7 +1533,9 @@ function renderList(): void {
   for (const summary of listsByLang[lang]?.summaries ?? []) {
     const spell = summary.spell;
     const visible =
-      (!classFilter || spell.classes.includes(classFilter)) && (levelFilter === null || spell.level === levelFilter);
+      (!sourceFilter || spell.source === sourceFilter) &&
+      (!classFilter || spell.classes.includes(classFilter)) &&
+      (levelFilter === null || spell.level === levelFilter);
     summary.element.hidden = !visible;
     if (visible) count++;
   }
@@ -1527,6 +1548,10 @@ function syncControls(): void {
   if (!popupUi) return;
   const lang = currentLang();
   const strings = STRINGS[lang];
+  const sourceOptions = [
+    { value: "", label: `${strings.allSources} (${SPELLS.length})` },
+    ...SOURCES.map((name) => ({ value: name, label: `${name} (${SOURCE_COUNTS.get(name) ?? 0})` })),
+  ];
   const classOptions = [
     { value: "", label: strings.allClasses },
     ...CLASSES.map((name) => ({ value: name, label: classLabel(name, lang) })),
@@ -1536,8 +1561,11 @@ function syncControls(): void {
     { value: "0", label: strings.cantrip },
     ...Array.from({ length: 9 }, (_, index) => ({ value: String(index + 1), label: String(index + 1) })),
   ];
+  fillSelect(popupUi.sourceSelect, sourceOptions, sourceFilter);
   fillSelect(popupUi.classSelect, classOptions, classFilter);
   fillSelect(popupUi.levelSelect, levelOptions, levelFilter === null ? "" : String(levelFilter));
+  popupUi.sourceSelect.setAttribute("aria-label", strings.sourceLabel);
+  popupUi.sourceSelect.title = strings.sourceLabel;
   popupUi.classSelect.setAttribute("aria-label", strings.classLabel);
   popupUi.classSelect.title = strings.classLabel;
   popupUi.levelSelect.setAttribute("aria-label", strings.levelLabel);
@@ -1562,6 +1590,9 @@ function ensurePopup(): HTMLDivElement {
 
   const app = el("div", "sb-app");
   const filters = el("div", "sb-filters");
+  const filterRow1 = el("div", "sb-filter-row");
+  const filterRow2 = el("div", "sb-filter-row");
+  const sourceSelect = el("select", "sb-select sb-source-select");
   const classSelect = el("select", "sb-select sb-class-select");
   const levelSelect = el("select", "sb-select sb-level-select");
   const langToggle = el("div", "sb-lang-toggle");
@@ -1573,13 +1604,19 @@ function ensurePopup(): HTMLDivElement {
   frButton.type = "button";
   closeButton.type = "button";
   langToggle.append(enButton, frButton);
-  filters.append(classSelect, levelSelect, langToggle, closeButton);
+  filterRow1.append(sourceSelect, langToggle, closeButton);
+  filterRow2.append(classSelect, levelSelect);
+  filters.append(filterRow1, filterRow2);
   const list = el("div", "sb-list");
   app.append(filters, list);
   popup.append(app);
   document.body.append(popup);
 
-  popupUi = { classSelect, levelSelect, enButton, frButton, closeButton, list };
+  popupUi = { sourceSelect, classSelect, levelSelect, enButton, frButton, closeButton, list };
+  sourceSelect.addEventListener("change", () => {
+    sourceFilter = sourceSelect.value;
+    renderList();
+  });
   classSelect.addEventListener("change", () => {
     classFilter = classSelect.value;
     renderList();
