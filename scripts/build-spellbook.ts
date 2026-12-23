@@ -10,7 +10,7 @@ const OUTPUT_FILE = `${ROOT_DIR}/src/spellbook.json`;
 const USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) roll20-spellbook builder";
 
 const CLASS_CODES = ["b", "c", "d", "p", "r", "s", "k", "w", "a"];
-const SOURCE_CODES = ["phb", "xge", "tce", "fiz"];
+const SOURCE_CODES = ["phb", "xge", "tce", "fiz", "set"]; // "ext" omitted: AideDD's Extra entries lack English school, facts, and descriptions
 
 const SCHOOLS = [
   "abjuration",

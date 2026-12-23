@@ -7033,6 +7033,44 @@
     }
   },
   {
+    "id": "gate-seal",
+    "level": 4,
+    "school": "abjuration",
+    "concentration": false,
+    "ritual": false,
+    "classes": ["Sorcerer", "Warlock", "Wizard"],
+    "source": "Settings (Planescape)",
+    "en": {
+      "name": "Gate Seal",
+      "castingTime": "1 minute",
+      "range": "60 feet",
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a broken portal key, which the spell consumes"
+      },
+      "duration": "24 hours",
+      "description": "You close portals in a 30-ft cube. _Gate_ and _plane shift_ spells fail within it.",
+      "higherLevels": null,
+      "summaryOnly": true
+    },
+    "fr": {
+      "name": "Scellé de portail",
+      "castingTime": "1 minute",
+      "range": "18 m",
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "une clef de portail cassée, que le sort consomme"
+      },
+      "duration": "24 hours",
+      "description": "Vous renforcez la trame des plans dans un cube de 9 mètres de côté que vous pouvez voir à portée. Dans cette zone, les portails se ferment et ne peuvent être réouverts pour la durée du sort. Les sorts comme _portail_, _changement de plan_ ou autres effets qui permettent le voyage planaire ou l'ouverture des portails échouent lorsqu'ils sont utilisés pour entrer ou sortir de la zone. Le cube est immobile.",
+      "higherLevels": "Lorsque vous lancez ce sort en utilisant un emplacement de sort de niveau 6 ou supérieur, les effets du sort deviennent permanents jusqu'à dissipation."
+    }
+  },
+  {
     "id": "geas",
     "level": 5,
     "school": "enchantment",
@@ -14066,6 +14104,43 @@
     }
   },
   {
+    "id": "silvery-barbs",
+    "level": 1,
+    "school": "enchantment",
+    "concentration": false,
+    "ritual": false,
+    "classes": ["Bard", "Sorcerer", "Wizard"],
+    "source": "Settings (Strixhaven)",
+    "en": {
+      "name": "Silvery Barbs",
+      "castingTime": "1 reaction, which you take when a creature you can see within 60 feet of yourself succeeds on an attack roll, an ability check, or a saving throw",
+      "range": "60 feet",
+      "components": {
+        "v": true,
+        "s": false,
+        "m": false,
+        "material": null
+      },
+      "duration": "Instantaneous",
+      "description": "You magically distract the triggering creature and turn its momentary uncertainty into encouragement for another creature. The triggering creature must reroll the d20 and use the lower roll.  \nYou can then choose a different creature you can see within range (you can choose yourself). The chosen creature has advantage on the next attack roll, ability check, or saving throw it makes within 1 minute. A creature can be empowered by only one use of this spell at a time.",
+      "higherLevels": null
+    },
+    "fr": {
+      "name": "Barbes argentées",
+      "castingTime": "1 réaction, que vous prenez lorsqu'une créature que vous pouvez voir à 18 m ou moins de vous réussit un jet d'attaque, de caractéristique ou de sauvegarde",
+      "range": "18 mètres",
+      "components": {
+        "v": true,
+        "s": false,
+        "m": false,
+        "material": null
+      },
+      "duration": "instantanée",
+      "description": "Vous distrayez magiquement la créature qui a déclenché le sort et transformez son incertitude en encouragement pour une seconde créature. La créature qui a déclenché le sort doit relancer son d20 et prendre le jet le plus faible.  \nVous choisissez ensuite une autre créature que vous pouvez voir à portée (vous pouvez vous choisir). La créature choisie obtient un avantage sur le prochain jet d'attaque, de caractéristique ou de sauvegarde qu'elle fera dans la minute. Les effets de ce sort ne peuvent se cumuler.",
+      "higherLevels": null
+    }
+  },
+  {
     "id": "simulacrum",
     "level": 7,
     "school": "illusion",
@@ -17319,6 +17394,44 @@
       },
       "duration": "concentration, jusqu'à 10 minutes",
       "description": "Un vent fort (30 km/h) souffle autour de vous dans un rayon de 3 mètre et se déplace avec vous, restant centré sur vous. Le vent perdure pour la durée du sort.  \nLe vent a les effets suivants :  \n• Il vous rend sourd, ainsi que les autres créatures dans sa zone.  \n• Il éteint les flammes non protégées dans sa zone qui sont de la taille d'une torche ou plus petite.  \n• Il dissipe la vapeur, le gaz et le brouillard s'ils peuvent être dispersés par un vent fort.  \n• La zone est un terrain difficile pour les créatures autres que vous.  \n• Les attaques à distance avec une arme ont un désavantage si elles rentrent ou sortent de la zone de vent.",
+      "higherLevels": null
+    }
+  },
+  {
+    "id": "warp-sense",
+    "level": 2,
+    "school": "divination",
+    "concentration": true,
+    "ritual": false,
+    "classes": ["Sorcerer", "Warlock", "Wizard"],
+    "source": "Settings (Planescape)",
+    "en": {
+      "name": "Warp Sense",
+      "castingTime": "1 action",
+      "range": "Self",
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a razorvine leaf"
+      },
+      "duration": "Concentration, up to 1 minute",
+      "description": "You sense portails within 30 ft. and can learn the destination plane and what key it requieres.",
+      "higherLevels": null,
+      "summaryOnly": true
+    },
+    "fr": {
+      "name": "Sens de la distorsion",
+      "castingTime": "1 action",
+      "range": "personnelle",
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "une feuille de razorvine"
+      },
+      "duration": "concentration, jusqu'à 1 minute",
+      "description": "Pour la durée du sort, vous sentez la présence des portails, même ceux qui sont inactifs, dans un rayon de 9 mètres autour de vous. Si vous détectez un portail de cette façon, vous pouvez utiliser votre action pour l'étudier. Effectuez un jet de caractéristique DD 15 en utilisant votre caractéristique d'incantation. En cas de réussite, vous apprenez le plan de destination du portail ainsi que la clef nécessaire pour l'ouvrir le cas échéant, puis le sort se termine. En cas d'échec, vous n'apprenez rien et ne pouvez pas étudier à nouveau le portail à moins de relancer le sort à nouveau.  \nLe sort peut outrepasser la plupart des obstacles, mais il est bloqué par 30 cm de pierre, 2,50 cm de métal ordinaire, une mince feuille de plomb ou 90 cm de bois ou de terre.",
       "higherLevels": null
     }
   },

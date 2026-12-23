@@ -9,7 +9,7 @@ Userscript for Roll20 D&D 5e (Classic) character sheets. It adds a **Spellbook**
 
 ## Features
 
-- **Spellbook with 484 spells** from [AideDD's Spell List](https://www.aidedd.org/spell-dnd5/), with English and French versions for all spells.
+- **Spellbook with 487 spells** from [AideDD's Spell List](https://www.aidedd.org/spell-dnd5/), with English and French versions for all spells.
 - Filter spells by class and spell level. Level is automatically filtered based on the spell being edited. Class is remembered until a page refresh.
 - Expand a spell to see casting time, range, duration, components, material, classes, source, and description.
 - **Fill** the chosen spell into the spell form, pre-filling a new spell or replacing existing values if any.
