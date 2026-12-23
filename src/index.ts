@@ -219,18 +219,25 @@ function hostWindows(): Window[] {
   return hosts;
 }
 
-function detectSheetLanguage(): Lang {
-  const own = languageFromPage(location.search, document.documentElement.lang);
-  if (own) return own;
+function fromHosts<T>(read: (host: Window) => T | null): T | null {
   for (const host of hostWindows()) {
     try {
-      const hostLanguage = languageFromPage(host.location.search, host.document.documentElement.lang);
-      if (hostLanguage) return hostLanguage;
+      const value = read(host);
+      if (value) return value;
     } catch {
       // Cross-origin host, such as the legacy sheet viewer.
     }
   }
-  return "en";
+  return null;
+}
+
+function detectSheetLanguage(): Lang {
+  const param = new URLSearchParams(location.search).get("language")?.toLowerCase();
+  if (param?.startsWith("fr")) return "fr";
+  if (param?.startsWith("en")) return "en";
+  const host = fromHosts((host) => languageFromPage(host.location.search, host.document.documentElement.lang));
+  if (host) return host;
+  return document.documentElement.lang.toLowerCase().startsWith("fr") ? "fr" : "en";
 }
 
 function currentLang(): Lang {
@@ -345,40 +352,55 @@ type EditorWindow = Window & {
 
 function getEditorCharacter(): EditorCharacter | null {
   const d20Id = (window as Window & { d20?: { characterId?: unknown } }).d20?.characterId;
-  const pathId = /^\/editor\/character\/[^/]+\/([^/]+)/.exec(location.pathname)?.[1];
-  const characterId = typeof d20Id === "string" && d20Id ? d20Id : pathId;
-  if (!characterId) return null;
-  for (const host of hostWindows()) {
-    try {
-      const character = (host as EditorWindow).Campaign?.characters?.get(decodeURIComponent(characterId));
-      if (character && typeof character.attribs?.find === "function") return character;
-    } catch {
-      // Cross-origin host.
-    }
+  const pathMatch = /^\/editor\/character\/([^/]+)\/([^/]+)/.exec(location.pathname);
+  const ids = new Set<string>();
+  if (typeof d20Id === "string" && d20Id) ids.add(d20Id);
+  if (pathMatch) {
+    ids.add(pathMatch[2]!);
+    ids.add(pathMatch[1]!);
   }
-  return null;
+  if (ids.size === 0) return null;
+  return fromHosts((host) => {
+    const characters = (host as EditorWindow).Campaign?.characters;
+    if (!characters) return null;
+    for (const rawId of ids) {
+      const character = characters.get(decodeURIComponent(rawId));
+      if (character && typeof character.attribs?.find === "function") return character;
+    }
+    return null;
+  });
 }
 
-function commitThroughEditor(form: HTMLElement, values: Record<string, string>): boolean {
+function commitThroughEditor(form: HTMLElement, values: Record<string, string>): Promise<unknown>[] | null {
   const group = form.closest<HTMLElement>(".repcontainer")?.dataset.groupname;
   const row = form.closest<HTMLElement>(".repitem")?.dataset.reprowid;
-  if (!group || !row) return false;
+  if (!group || !row) return null;
   const character = getEditorCharacter();
-  if (!character) return false;
+  if (!character) return null;
   const attribs = character.attribs;
-  for (const [name, value] of Object.entries(values)) {
-    const fullName = `${group}_${row}_${name}`;
-    const existing = attribs.find(
-      (attribute) => String(attribute.get("name")).toLowerCase() === fullName.toLowerCase(),
-    );
-    if (existing) {
-      void existing.syncedSave({ current: value });
-    } else if (value !== "") {
-      const attribute = attribs.create({ name: fullName, current: value });
-      void attribute.syncedSave({ name: fullName, current: value });
+  const saves: Promise<unknown>[] = [];
+  try {
+    for (const [name, value] of Object.entries(values)) {
+      const fullName = `${group}_${row}_${name}`;
+      const existing = attribs.find(
+        (attribute) => String(attribute.get("name")).toLowerCase() === fullName.toLowerCase(),
+      );
+      let save: Promise<unknown>;
+      if (existing) {
+        save = existing.syncedSave({ current: value });
+      } else if (value !== "") {
+        const attribute = attribs.create({ name: fullName, current: value });
+        save = attribute.syncedSave({ name: fullName, current: value });
+      } else {
+        continue;
+      }
+      if (!save || typeof save.then !== "function") return null;
+      saves.push(save);
     }
+  } catch {
+    return null;
   }
-  return true;
+  return saves;
 }
 
 function attributeFields(form: HTMLElement): FormField[] {
@@ -412,16 +434,25 @@ function commitFormAttributes(form: HTMLElement): void {
     store.updateAttribute(group && row ? { repeating: { [group]: { [row]: values } } } : values);
     return;
   }
-  if (commitThroughEditor(form, values)) return;
-  const fields = attributeFields(form);
-  const commitNext = () => {
-    const field = fields.shift();
-    if (!field) return;
-    field.dispatchEvent(new Event("input", { bubbles: true }));
-    field.dispatchEvent(new Event("change", { bubbles: true }));
-    setTimeout(commitNext, 520);
+  const commitByEvents = () => {
+    const fields = attributeFields(form);
+    const commitNext = () => {
+      const field = fields.shift();
+      if (!field) return;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.dispatchEvent(new Event("change", { bubbles: true }));
+      setTimeout(commitNext, 520);
+    };
+    commitNext();
   };
-  commitNext();
+  const saves = commitThroughEditor(form, values);
+  if (!saves) {
+    commitByEvents();
+    return;
+  }
+  void Promise.allSettled(saves).then((results) => {
+    if (results.some((result) => result.status === "rejected")) commitByEvents();
+  });
 }
 
 function setFormValue(form: HTMLElement, name: string, value: string): void {

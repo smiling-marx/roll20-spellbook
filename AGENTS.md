@@ -75,7 +75,7 @@ The game editor is `https://app.roll20.net/editor/?viewas=`. Open it in the `spe
    document.querySelector(".journalitem.character .namecontainer").click();
    ```
 
-2. The character sheet opens in a floating jQuery UI dialog (`#dialog-window` on the outer page). Its content is an iframe named `iframe_<characterId>` with no `src` attribute; it navigates itself to `https://app.roll20.net/editor/character/<characterId>/<journalId>/true?popout=false&`. That iframe is same-origin and its DOM has the same `.wrapper` → `.spell` → `div.options` structure.
+2. The Character Window opens over the editor page as a jQuery UI dialog (`#dialog-window` on the outer page). Its content is an iframe named `iframe_<characterId>` with no `src` attribute; it navigates itself to `https://app.roll20.net/editor/character/<characterId>/<journalId>/true?popout=false&`. That iframe is same-origin and its DOM has the same `.wrapper` → `.spell` → `div.options` structure.
 3. Bridge expressions target this iframe by default. In the editor sheet the tabs are already on Spells; to switch explicitly:
 
    ```js
@@ -93,9 +93,9 @@ The game editor is `https://app.roll20.net/editor/?viewas=`. Open it in the `spe
      .click();
    ```
 
-   The new row opens with its options form visible (`input.options-flag` checked). Toggle the form with the row's `.wrapper > .options-flag` checkbox via `.click()`, or close it by clicking `.options-done` (the options hide after a short model sync).
+   The new row opens with its Spell Form visible (`input.options-flag` checked). Toggle the Spell Form with the row's `.wrapper > .options-flag` checkbox via `.click()`, or close it by clicking `.options-done` (the form hides after a short model sync).
 
-6. Operate the Spellbook from the row's `:scope > button.sb-spellbook-btn`: click it to open `#spellbook-popup` anchored to the form, then click a spell's `.sb-fill-btn` (visible spells are `.sb-lang-list:not([hidden]) .sb-spell:not([hidden])`; filter by `.sb-class-select`/`.sb-level-select`; level defaults to the row's level). Close the popup with `.sb-close-btn`. From the bridge:
+6. Operate the Spellbook from the row's `:scope > button.sb-spellbook-btn`: click it to open `#spellbook-popup` anchored to the Spell Form, then click a spell's `.sb-fill-btn` (visible spells are `.sb-lang-list:not([hidden]) .sb-spell:not([hidden])`; filter by `.sb-class-select`/`.sb-level-select`; level defaults to the row's level). Close the popup with `.sb-close-btn`. From the bridge:
 
    ```js
    document.querySelector(".repitem .spell div.options > button.sb-spellbook-btn").click();
@@ -104,7 +104,7 @@ The game editor is `https://app.roll20.net/editor/?viewas=`. Open it in the `spe
 
 7. The editor sheet is Roll20's older jQuery/Backbone charsheet (`window.d20`, jQuery), not the Vue legacy sheet viewer: its `#dialog-window` has no `__vue_app__`, so `getCharacterStore()` returns null. Fill commits through the parent editor's character model, `parent.Campaign.characters.get(window.d20.characterId).attribs`, using full repeating attribute names `${groupname}_${reprowid}_<attr>` (`syncedSave` for existing attributes, `create` for missing ones); legacy store and DOM-event fallbacks remain. DOM fields update immediately; the row display and model sync within ~0.5–1 s, and changes persist across closing/reopening the editor tab.
 8. Delete a test Spell by clicking its row's `.repcontrol_del`; its attributes are removed immediately and the row disappears after ~0.5–1 s. Clean up test rows unless testing persistence.
-9. Popping out the character window (the `|` button `.showpopout` in the dialog titlebar) opens a separate window at `https://app.roll20.net/editor/character/<characterId>/<journalId>/true?popout=true&`. Opening that URL directly in a tab stays on Roll20's loading animation: the page expects `window.opener` from the editor window (loading `draggables.js` throws `window.opener is null`). Do not use the popout URL for live testing; test in the editor's floating dialog instead.
+9. Popping out the Character Window (the `|` button `.showpopout` in its titlebar) opens a separate window at `https://app.roll20.net/editor/character/<characterId>/<journalId>/true?popout=true&`. Opening that URL directly in a tab stays on Roll20's loading animation: the page expects `window.opener` from the editor window (loading `draggables.js` throws `window.opener is null`). Do not use the popout URL for live testing; test in the editor's floating dialog instead.
 10. Dark mode: the browser's `localStorage.colorTheme` is `dark` here, independent of the account dark-mode setting. It sets `html.dark` on the editor page. The editor character iframe then gets `body.sheet-darkmode` through `messageHandler.js` (`postMessage` `{type: "colorThemeToggle", theme}` from its parent); the popout page expects the same message from its opener. Both editor views are dark, unlike the legacy standalone sheet viewer. The Spellbook button and popup restyle from `body.sheet-darkmode` with Roll20's dark palette and fall back to the light theme when that class is absent.
 11. Close our own `spellbook-dev` tab/group when done; never close the user's own tabs.
 

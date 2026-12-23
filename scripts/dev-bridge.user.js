@@ -80,24 +80,27 @@ if (isTop) {
 
   let nextId = 1;
   const pending = new Map();
-  let topEvalId = 0;
-
-  const respond = (id, code, ok, text) => {
+  const respond = (code, ok, text) => {
     setOutput(`>>> ${code}\n${ok ? "" : "ERROR: "}${text}\n`);
   };
 
-  const evalInWindow = (win, id, code) => {
+  const evalInWindow = (win, code) => {
     let result;
     try {
       result = win.eval(code);
     } catch (error) {
-      respond(id, code, false, String(error?.stack || error));
+      respond(code, false, String(error?.stack || error));
       return;
     }
     Promise.resolve(result).then(
-      (value) => respond(id, code, true, serialize(value)),
-      (error) => respond(id, code, false, String(error?.stack || error)),
+      (value) => respond(code, true, serialize(value)),
+      (error) => respond(code, false, String(error?.stack || error)),
     );
+  };
+
+  const runHere = (win, code) => {
+    respond(code, true, "…");
+    evalInWindow(win, code);
   };
 
   input.addEventListener("keydown", (event) => {
@@ -106,10 +109,7 @@ if (isTop) {
     if (!raw) return;
     input.value = "";
     if (raw.startsWith("top:")) {
-      const code = raw.slice(4).trim();
-      const id = --topEvalId;
-      respond(id, code, true, "…");
-      evalInWindow(window, id, code);
+      runHere(window, raw.slice(4).trim());
       return;
     }
     const code = raw;
@@ -125,9 +125,7 @@ if (isTop) {
       sameOrigin = false;
     }
     if (sameOrigin) {
-      const id = --topEvalId;
-      respond(id, code, true, "…");
-      evalInWindow(iframe.contentWindow, id, code);
+      runHere(iframe.contentWindow, code);
       return;
     }
     const id = nextId++;
