@@ -4,11 +4,36 @@
 // @match       https://storage.googleapis.com/roll20-cdn/production/legacy-sheets/*
 // @match       https://app.roll20.net/editor/*
 // @grant       none
-// @version     0.1
+// @version     0.2.0
 // @author      smiling-marx
 // @updateURL   https://raw.githubusercontent.com/smiling-marx/roll20-spellbook/main/roll20-spellbook.user.js
 // @downloadURL https://raw.githubusercontent.com/smiling-marx/roll20-spellbook/main/roll20-spellbook.user.js
 // ==/UserScript==
+/*
+Roll20 Spellbook
+ISC License
+
+Copyright (c) 2026 roll20-spellbook contributors
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+Third-party icons from Lucide (https://lucide.dev)
+
+Spell data comes from AideDD's Spell List (https://www.aidedd.org/en/spell-dnd5/) and is not covered by the ISC License.
+
+Lucide ISC License
+Copyright (c) 2026 Lucide Icons and Contributors
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+Feather MIT License (for the Lucide x icon)
+Copyright (c) 2013-present Cole Bemis
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*/
 var B=[{id:"abi-dalzim-s-horrid-wilting",level:8,school:"necromancy",concentration:!1,ritual:!1,classes:["Sorcerer","Wizard"],source:"Xanathar's Guide to Everything",en:{name:"Abi-Dalzim's Horrid Wilting",castingTime:"1 action",range:"150 feet",components:{v:!0,s:!0,m:!0,material:"a bit of sponge"},duration:"Instantaneous",description:`You draw the moisture from every creature in a 30-foot cube centered on a point you choose within range. Each creature in that area must make a Constitution saving throw. Constructs and undead aren't affected, and plants and water elementals make this saving throw with disadvantage. A creature takes 12d8 necrotic damage on a failed save, or half as much damage on a successful one.  
 Nonmagical plants in the area that aren't creatures, such as trees and shrubs, wither and die instantly.`,higherLevels:null},fr:{name:"Flétrissure épouvantable d'Abi-Dalzim",castingTime:"1 action",range:"45 mètres",components:{v:!0,s:!0,m:!0,material:"un morceau d'éponge"},duration:"instantanée",description:`Vous absorbez l'humidité de chaque créature dans un cube de 9 mètres d'arête centré sur un point de votre choix dans la portée du sort. Chaque créature dans cette zone doit faire un jet de sauvegarde de Constitution. Les morts-vivants et les artificiels ne sont pas affectés ; les plantes et les élémentaires d'eau font ce jet de sauvegarde avec un désavantage. Une créature subit 12d8 dégâts nécrotiques en cas d'échec, ou la moitié de ces dégâts en cas de réussite.  
 Les plantes non magiques dans la zone qui ne sont pas des créatures, comme les arbres et les arbustes, se flétrissent et meurent instantanément.`,higherLevels:null}},{id:"absorb-elements",level:1,school:"abjuration",concentration:!1,ritual:!1,classes:["Druid","Ranger","Sorcerer","Wizard"],source:"Xanathar's Guide to Everything",en:{name:"Absorb Elements",castingTime:"1 reaction, which you take when you take acid, cold, fire, lightning, or thunder damage",range:"Self",components:{v:!1,s:!0,m:!1,material:null},duration:"1 round",description:"The spell captures some of the incoming energy, lessening its effect on you and storing it for your next melee attack. You have resistance to the triggering damage type until the start of your next turn. Also, the first time you hit with a melee attack on your next turn, the target takes an extra 1d6 damage of the triggering type, and the spell ends.",higherLevels:"When you cast this spell using a spell slot of 2nd level or higher, the extra damage increases by 1d6 for each slot level above 1st."},fr:{name:"Absorption des éléments",castingTime:"1 réaction, que vous prenez lorsque vous subissez des dégâts d'acide, de froid, de feu, de foudre ou de tonnerre",range:"personnelle",components:{v:!1,s:!0,m:!1,material:null},duration:"1 round",description:"Le sort capte une partie de l'énergie entrante, ce qui réduit son effet sur vous et la stocke pour votre prochaine attaque au corps à corps. Vous obtenez une résistance au type de dégâts qui a déclenché le sort jusqu'au début de votre prochain tour. De plus, la première fois que vous touchez avec une attaque au corps à corps lors de votre prochain tour, la cible subit 1d6 dégâts supplémentaires du type qui a déclenché le sort, et le sort se termine.",higherLevels:"Lorsque vous lancez ce sort en utilisant un emplacement de sort de niveau 2 ou supérieur, les dégâts supplémentaires augmentent de 1d6 pour chaque niveau d'emplacement au-delà du niveau 1."}},{id:"acid-splash",level:0,school:"conjuration",concentration:!1,ritual:!1,classes:["Sorcerer","Wizard"],source:"Player's Handbook (SRD)",en:{name:"Acid Splash",castingTime:"1 action",range:"60 feet",components:{v:!0,s:!0,m:!1,material:null},duration:"Instantaneous",description:`You hurl a bubble of acid. Choose one creature you can see within range, or choose two creatures you can see within range that are within 5 feet of each other. A target must succeed on a Dexterity saving throw or take 1d6 acid damage.  

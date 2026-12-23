@@ -1,6 +1,7 @@
 {
   "name": "roll20-spellbook",
   "private": true,
+  "license": "ISC",
   "type": "module",
   "scripts": {
     "build": "bun build src/index.ts --banner \"$(cat src/banner.ts)\" --target browser --minify --outfile roll20-spellbook.user.js",
