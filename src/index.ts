@@ -201,6 +201,7 @@ const listsByLang: Partial<Record<Lang, SpellSummaryList>> = {};
 let decorateScheduled = false;
 
 const sheetLang: Lang = detectSheetLanguage();
+if (location.pathname.startsWith("/editor/")) document.documentElement.classList.add("sb-editor");
 
 function languageFromPage(search: string, htmlLang: string): Lang | null {
   const param = new URLSearchParams(search).get("language")?.toLowerCase();
@@ -886,6 +887,12 @@ function ensureStyle(): void {
       cursor: pointer;
     }
 
+    #${POPUP_ID} .sb-close-btn svg {
+      display: block;
+      width: 12px;
+      height: 12px;
+    }
+
     #${POPUP_ID} .sb-close-btn:hover {
       background: #e7e7e7;
     }
@@ -1193,6 +1200,10 @@ function ensureStyle(): void {
 
     button.sb-spellbook-btn:hover {
       opacity: 0.6;
+    }
+
+    html.sb-editor button.sb-spellbook-btn {
+      margin-top: 0;
     }
 
     button.sb-spellbook-btn:focus-visible {
@@ -1553,7 +1564,8 @@ function ensurePopup(): HTMLDivElement {
   const langToggle = el("div", "sb-lang-toggle");
   const enButton = el("button", "sb-lang-btn", "EN");
   const frButton = el("button", "sb-lang-btn", "FR");
-  const closeButton = el("button", "sb-close-btn", "×");
+  const closeButton = el("button", "sb-close-btn");
+  closeButton.innerHTML = CLOSE_ICON;
   enButton.type = "button";
   frButton.type = "button";
   closeButton.type = "button";
@@ -1586,6 +1598,9 @@ function ensurePopup(): HTMLDivElement {
   });
   return popup;
 }
+
+const CLOSE_ICON =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x preview-icon" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 
 const BOOK_ICON =
   '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M16 13h2"/><path d="M16 9h2"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/><path d="M6 13h2"/><path d="M6 9h2"/></svg>';
