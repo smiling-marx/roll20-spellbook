@@ -909,6 +909,8 @@ function ensureStyle(): void {
       color: #222;
       font-size: 12px;
       line-height: 1.4;
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     #${POPUP_ID} .sb-facts {

@@ -2255,6 +2255,8 @@ Une créature affectée est consciente du sort et peut ainsi éviter de répondr
       color: #222;
       font-size: 12px;
       line-height: 1.4;
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     #${r} .sb-facts {
