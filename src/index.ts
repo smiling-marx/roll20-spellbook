@@ -89,6 +89,29 @@ const CLASSES = [...new Set(SPELLS.flatMap((spell) => spell.classes))].sort((a, 
 const SOURCE_COUNTS = new Map<string, number>();
 for (const spell of SPELLS) SOURCE_COUNTS.set(spell.source, (SOURCE_COUNTS.get(spell.source) ?? 0) + 1);
 const SOURCES = [...SOURCE_COUNTS.keys()].sort((a, b) => a.localeCompare(b, "en"));
+const SOURCE_COLORS: Record<string, string> = {
+  "Fizban's Treasury of Dragons": "#b03838",
+  "Player's Handbook": "#2e6da4",
+  "Player's Handbook (BR+)": "#1f7a8c",
+  "Player's Handbook (SRD)": "#3f51b5",
+  "Settings (Planescape)": "#7d4bb0",
+  "Settings (Strixhaven)": "#a53f8a",
+  "Tasha's Cauldron of Everything": "#a05a18",
+  "Xanathar's Guide to Everything": "#2f7d4f",
+};
+const FALLBACK_SOURCE_COLOR = "#555555";
+const LEVEL_COLORS = [
+  "#666666",
+  "#5b5b5b",
+  "#4f4f4f",
+  "#444444",
+  "#393939",
+  "#2d2d2d",
+  "#222222",
+  "#171717",
+  "#0b0b0b",
+  "#000000",
+];
 
 const STRINGS: Record<Lang, Strings> = {
   en: {
@@ -274,6 +297,13 @@ function el<K extends keyof HTMLElementTagNameMap>(
 function pill(text: string, title: string, className = ""): HTMLSpanElement {
   const node = el("span", className ? `sb-pill ${className}` : "sb-pill", text);
   node.title = title;
+  return node;
+}
+
+function coloredPill(text: string, title: string, className: string, color: string): HTMLSpanElement {
+  const node = pill(text, title, className);
+  node.style.backgroundColor = color;
+  node.style.color = "#fff";
   return node;
 }
 
@@ -1150,19 +1180,20 @@ function ensureStyle(): void {
       color: #333;
       font-size: 10.5px;
       line-height: 16px;
-      vertical-align: middle;
+      vertical-align: top;
       white-space: nowrap;
     }
 
-    #${POPUP_ID} .sb-level-pill {
+    #${POPUP_ID} .sb-level-pill,
+    #${POPUP_ID} .sb-source-pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       width: 20px;
       min-width: 20px;
       height: 20px;
-      padding: 0;
-      border-color: #222;
+      padding: 0 0 1px;
+      border-color: rgba(255, 255, 255, 0.28);
       background: #222;
       color: #fff;
       font-size: 11px;
@@ -1186,7 +1217,7 @@ function ensureStyle(): void {
     }
 
     #${POPUP_ID} .sb-meta-text {
-      vertical-align: middle;
+      vertical-align: top;
       white-space: nowrap;
     }
 
@@ -1347,12 +1378,6 @@ function ensureStyle(): void {
       color: #e6e6e6;
     }
 
-    body.sheet-darkmode #${POPUP_ID} .sb-level-pill {
-      border-color: #702c91;
-      background: #702c91;
-      color: #e6e6e6;
-    }
-
     body.sheet-darkmode #${POPUP_ID} .sb-school-pill {
       border-color: #702c91;
       background: #2b2130;
@@ -1404,7 +1429,13 @@ function createSpellSummary(spell: Spell, lang: Lang): SpellSummary {
   const line1 = el("span", "sb-line1");
   const levelTitle = spell.level === 0 ? strings.cantrip : strings.level.replace("{n}", String(spell.level));
   line1.append(
-    pill(String(spell.level), levelTitle, "sb-level-pill"),
+    coloredPill(
+      spell.source.charAt(0).toUpperCase(),
+      `${strings.sourceLabel}: ${spell.source}`,
+      "sb-source-pill",
+      SOURCE_COLORS[spell.source] ?? FALLBACK_SOURCE_COLOR,
+    ),
+    coloredPill(String(spell.level), levelTitle, "sb-level-pill", LEVEL_COLORS[spell.level] ?? LEVEL_COLORS[9]!),
     withTitle(el("span", "sb-name", details.name), details.name),
   );
 
