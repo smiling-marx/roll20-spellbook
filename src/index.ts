@@ -201,7 +201,6 @@ const listsByLang: Partial<Record<Lang, SpellSummaryList>> = {};
 let decorateScheduled = false;
 
 const sheetLang: Lang = detectSheetLanguage();
-if (location.pathname.startsWith("/editor/")) document.documentElement.classList.add("sb-editor");
 
 function languageFromPage(search: string, htmlLang: string): Lang | null {
   const param = new URLSearchParams(search).get("language")?.toLowerCase();
@@ -1202,10 +1201,6 @@ function ensureStyle(): void {
       opacity: 0.6;
     }
 
-    html.sb-editor button.sb-spellbook-btn {
-      margin-top: 0;
-    }
-
     button.sb-spellbook-btn:focus-visible {
       outline: 2px solid #1a5fb4;
       outline-offset: 2px;
@@ -1350,8 +1345,16 @@ function ensureStyle(): void {
     }
 
     body.sheet-darkmode button.sb-spellbook-btn {
+      height: 25px;
+      margin-top: 0;
+      padding-bottom: 2.5px;
+      border-radius: 10px;
       background: #702c91;
       color: #e6e6e6;
+    }
+
+    body.sheet-darkmode button.sb-spellbook-btn svg {
+      color: #b3b3b3;
     }
 
     body.sheet-darkmode button.sb-spellbook-btn:focus-visible {
